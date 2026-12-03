@@ -120,22 +120,32 @@ export function ArchiveViewer({ item, onClose }: { item: Exhibit; onClose: () =>
 export function Compare() {
   const [index, setIndex] = useState(0)
   const [position, setPosition] = useState(52)
+  const [view, setView] = useState<'pair' | 'slider'>('pair')
   const item = comparisons[index]
   return <section className="section compare paper" id="compare" tabIndex={-1}>
     <div className="wrap">
-      <SectionHeading chapter="Один город. Разные годы" title="Москва тогда и сейчас">Передвинь ползунок и рассмотри одно и то же место в военное время и сегодня.</SectionHeading>
+      <SectionHeading chapter="Один город. Разные годы" title="Москва тогда и сейчас">Пять мест Москвы на военных и более поздних снимках. Сравни фотографии рядом или наложи одну на другую.</SectionHeading>
       <div className="choices compare-tabs" role="group" aria-label="Место для сравнения">
         {comparisons.map((pair, i) => <button key={pair.title} aria-pressed={index === i} onClick={() => { setIndex(i); setPosition(52) }}>{pair.title}</button>)}
       </div>
-      <figure className={'comparison pair-' + index}>
-        <div className="compare-frame">
+      <div className="choices compare-view" role="group" aria-label="Вид сравнения">
+        <button aria-pressed={view === 'pair'} onClick={() => setView('pair')}>Два снимка рядом</button>
+        <button aria-pressed={view === 'slider'} onClick={() => setView('slider')}>Ползунок</button>
+      </div>
+      <figure className="comparison">
+        {view === 'pair' ? <div className="compare-pair">
+          {([item.then, item.now] as const).map((photo, i) => <div key={photo} className="compare-plate">
+            <Photo item={photo} />
+            <span className="compare-year old">{item.years[i]}</span>
+          </div>)}
+        </div> : <div className="compare-frame">
           <Photo item={item.now} />
           <div className="compare-historical" style={{ clipPath: 'inset(0 ' + (100 - position) + '% 0 0)' }}><Photo item={item.then} /></div>
           <span className="compare-year old">{item.years[0]}</span><span className="compare-year new">{item.years[1]}</span>
           <div className="compare-divider" aria-hidden="true" style={{ left: position + '%' }}><span><Icon name="compare" size={24} /></span></div>
           <input type="range" min={0} max={100} value={position} aria-label="Доля архивного снимка" aria-valuetext={position + '% архивного снимка'} onChange={(event) => setPosition(Number(event.target.value))} />
-        </div>
-        <figcaption className="compare-caption"><p>{item.description}</p><div><Credit item={item.then} /><Credit item={item.now} /></div></figcaption>
+        </div>}
+        <figcaption className="compare-caption"><div><p>{item.description}</p>{'source' in item && item.source && <LinkOut source={item.source} />}</div><div><Credit item={item.then} /><Credit item={item.now} /></div></figcaption>
       </figure>
     </div>
   </section>

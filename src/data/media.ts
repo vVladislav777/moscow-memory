@@ -63,10 +63,20 @@ export const media = {
   'city-blitz': photo('1941-air-raid-alarm-interrupts-performance-Orfenov.jpg', 'Солист Анатолий Орфенов во время воздушной тревоги, 1941–1942', 'Е. Явно / Архив Музыкального театра им. Станиславского и Немировича-Данченко / Mos.ru', 'CC BY 4.0', by),
   kryukovo: rian('61382 Horse patrol in a street of Kryukovo village in the Moscow suburbs', 'Конный патруль в Крюкове, 20 декабря 1941', 'В. Кинеловский'),
   'moscow-defense': photo('Оборона Москвы. 30 сентября - 5 декабря.jpg', 'Историческая схема обороны Москвы, сентябрь — декабрь 1941', 'Минобороны России · Схема обороны Москвы', 'CC BY 4.0', by),
+  'army-1941': photo('Air defense with Red Army Theatre.jpg', 'Зенитная батарея у замаскированного Театра Красной Армии, 1941', 'Главархив Москвы · Площадь Коммуны', 'CC BY 4.0', by),
+  'army-now': photo('20220613 Building of Russian Army Theatre 01.jpg', 'Театр Российской Армии на Суворовской площади, 2022', 'Sergey A. · Театр Российской Армии', 'CC BY 4.0', by),
+  'manege-1941': photo('Masking of Moscow Manege.jpg', 'Замаскированное здание московского Манежа, 1941', 'Главархив Москвы · Маскировка Манежа', 'CC BY 4.0', by),
+  'manege-now': photo('Moscow Manege - 2024.jpg', 'Московский Манеж, 2024', 'Юрий Д.К. · Московский Манеж', 'CC BY 4.0', by),
   'map-november': photo('Клинско-Солнечногорская оборонительная операция. 15 ноября - 5 декабря 1941 г.jpg', 'Схема Клинско-Солнечногорской оборонительной операции', 'Минобороны России · Клинско-Солнечногорская операция', 'CC BY 4.0', by),
 } satisfies Record<string, Media>
 
 export type MediaKey = keyof typeof media
+
+export const paradeExcerpt = {
+  file: 'media/parade-1941.mp4',
+  title: 'Парад на Красной площади · 7 ноября 1941',
+  source: { title: 'Центральная студия кинохроники · П. Касаткин, Т. Бунимович', url: commons('Red Square military parade November 7, 1941.ogv') },
+}
 
 export const paradeFilm = {
   stream: 'https://streammtk.prlib.ru/6818.mp4',

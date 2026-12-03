@@ -57,6 +57,9 @@ export const exhibits: Exhibit[] = [
 ]
 
 export const comparisons = [
+  { title: 'Театр Российской Армии', then: 'army-1941', now: 'army-now', years: ['1941', '2022'], description: 'В плане здание напоминает пятиконечную звезду. В 1941 году его раскрасили под городские кварталы, чтобы с воздуха контуры театра терялись. На архивном снимке перед театром стоит зенитная батарея.', source: { title: 'Мария Варденга · «Театр-невидимка»', url: 'https://www.mos.ru/upload/documents/files/6655/MN_1_2025_SCREEN.pdf#page=8' } },
+  { title: 'Московский Манеж', then: 'manege-1941', now: 'manege-now', years: ['1941', '2024'], description: 'В 1941 году крышу и фасады Манежа замаскировали. На архивной фотографии заметно, как рисунок разбивает длинный фасад здания.', source: { title: 'Главархив Москвы · Маскировка города', url: 'https://www.mos.ru/news/item/116955073/' } },
+  { title: 'Станция «Курская»', then: 'metro-kurskaya', now: 'metro-kurskaya-hall', years: ['1941', '2008'], description: 'Во время налётов станция служила укрытием. В зале открыли библиотеку для тех, кто ждал отбоя воздушной тревоги.', source: { title: 'Главархив Москвы · Библиотека в метро', url: 'https://www.mos.ru/news/item/153515073/' } },
   { title: 'Большой театр', then: 'bolshoi-mask', now: 'bolshoi-side', years: ['1941', '2025'], description: 'Осенью 1941 года фасад Большого театра скрывала маскировка. Сравни её с современным обликом здания. Снимки сделаны с разных точек Театральной площади.' },
   { title: 'Красная площадь', then: 'parade-square', now: 'red-mausoleum', years: ['1941', '2026'], description: 'Участники парада 7 ноября проходят мимо мавзолея и стены Кремля. Сенатская башня видна и на современном снимке.' },
-] satisfies { title: string; then: MediaKey; now: MediaKey; years: string[]; description: string }[]
+] satisfies { title: string; then: MediaKey; now: MediaKey; years: string[]; description: string; source?: Source }[]

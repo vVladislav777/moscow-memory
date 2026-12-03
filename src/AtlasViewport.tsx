@@ -42,7 +42,9 @@ function distance(a: Point, b: Point) {
   return Math.hypot(a.x - b.x, a.y - b.y)
 }
 
-export function AtlasViewport({ label, children }: { label: string; children: (markerScale: number) => ReactNode }) {
+export function AtlasViewport({ label, focus, city, children }: {
+  label: string; focus: { position: readonly [number, number] } | null; city: boolean; children: (markerScale: number) => ReactNode
+}) {
   const [camera, setCamera] = useState(center)
   const [narrow, setNarrow] = useState(false)
   const [dragging, setDragging] = useState(false)
@@ -68,6 +70,10 @@ export function AtlasViewport({ label, children }: { label: string; children: (m
       element.removeEventListener('wheel', wheel)
     }
   }, [])
+
+  useEffect(() => {
+    if (focus) setCamera((previous) => constrain({ x: focus.position[0], y: focus.position[1], zoom: Math.max(previous.zoom, 1.65) }))
+  }, [focus])
 
   function press(event: PointerEvent<SVGSVGElement>) {
     if (event.button !== 0 || points.current.size >= 2) return
@@ -155,5 +161,8 @@ export function AtlasViewport({ label, children }: { label: string; children: (m
       <button className="icon-button" aria-label="Вернуть исходный вид карты" onClick={() => setCamera(center)}><Icon name="reset" /></button>
     </div>
     <div className="atlas-compass" aria-hidden="true"><Icon name="up" size={16} />С</div>
+    <div className="atlas-scale" aria-label="Приблизительный масштаб по горизонтали">
+      <span>{city ? '1 км' : '25 км'}</span><i style={{ width: (city ? 4.5 : 3.57) * camera.zoom + '%' }} />
+    </div>
   </div>
 }

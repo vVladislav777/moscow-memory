@@ -21,6 +21,7 @@ const icons = {
   minus: 'M5 12h14',
   expand: 'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',
   check: 'm5 12 4 4L19 6',
+  pause: 'M9 5v14m6-14v14',
   play: 'm8 4 13 8-13 8Z',
   file: 'M6 3h8l4 4v14H6zm8 0v5h5M9 12h6m-6 4h6',
   pin: 'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Zm-5.1 0a1.9 1.9 0 1 0-3.8 0 1.9 1.9 0 0 0 3.8 0Z',

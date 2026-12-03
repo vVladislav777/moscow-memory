@@ -4,11 +4,12 @@ import { Campaign } from './Campaign'
 import { Archive, Compare, Faces, City } from './Exhibits'
 import { Youth } from './Youth'
 import { ChapterRail, SoundContext, SoundControl, useCurrentChapter, useMuseumSound } from './MuseumSound'
-import { chapters, soundCredit } from './data/sound'
+import { chapters, marchRecording, soundCredit } from './data/sound'
+import { Newsreel } from './Newsreel'
 import type { SoundScene } from './data/sound'
 import { Quiz } from './Participation'
 import { Credit, Icon, LinkOut, Photo, asset } from './ui'
-import { media } from './data/media'
+import { media, paradeExcerpt } from './data/media'
 import type { Media } from './data/media'
 import { sources } from './data/sources'
 
@@ -39,18 +40,18 @@ function Hero({ audio }: { audio: ReturnType<typeof useMuseumSound> }) {
         <p className="hero-lede">Битва за Москву и жизнь военной столицы.<br />К 85-летию контрнаступления.</p>
         <div className="hero-actions">
           {audio.settings.choice === null ? <>
-            <a className="button primary" href="#chronicle" onClick={audio.disable}>Начать путешествие <Icon name="down" /></a>
+            <a className="button primary" href="#newsreel" onClick={audio.disable}>Начать путешествие <Icon name="down" /></a>
             <button type="button" className="hero-sound" onClick={() => {
               audio.enable()
               requestAnimationFrame(() => start.current?.focus({ preventScroll: true }))
             }}><Icon name="sound" /> Включить звук</button>
-          </> : <a className="button primary" href="#chronicle" ref={start} onClick={
+          </> : <a className="button primary" href="#newsreel" ref={start} onClick={
             audio.settings.choice === 'sound' && audio.status === 'off' ? audio.enable : undefined
           }>Начать путешествие <Icon name="down" /></a>}
         </div>
       </motion.div>
       <div className="hero-foot">
-        <a className="hero-scroll" href="#chronicle" aria-label="Перейти к хронике"><Icon name="down" size={17} /> <span>К хронике</span></a>
+        <a className="hero-scroll" href="#newsreel" aria-label="Перейти к хронике"><Icon name="down" size={17} /> <span>К кинохронике</span></a>
         <div className="hero-catalog">
           <span className="hero-catalog-date"><span className="red-line" />Москва, 10 ноября 1941</span>
           <Credit item="street" />
@@ -104,6 +105,7 @@ export function App() {
     <ChapterRail current={chapter} />
     <main id="main">
       <Hero audio={audio} />
+      <Newsreel />
       <Campaign onChronicleScene={setChronicleScene} onTimelineScene={setTimelineScene} />
       <Youth />
       <City onScene={setCityScene} />
@@ -132,7 +134,10 @@ export function App() {
             <p className="eyebrow"><span className="red-line" />О проекте</p>
             <h2>Москва. Рубеж памяти</h2>
             <p>Конкурсная работа «Страницы народного подвига. Битва за Москву». Колледж информатики и программирования Финансового университета.</p>
-            <p className="footer-note">Авторские сведения добавляются при оформлении заявки.</p>
+            <dl className="project-authors">
+              <div><dt>Автор</dt><dd>Пришедько Владислав</dd></div>
+              <div><dt>Руководитель</dt><dd>Манцев Герман Эдуардович</dd></div>
+            </dl>
           </div>
           <div className="footer-links">
             <h3>Исторические источники</h3>
@@ -148,6 +153,8 @@ export function App() {
           <p>Архивные описания сопровождаются ссылками на каталоги. Подписи к материалам и историческим сюжетам составлены для выставки.</p>
           <LinkOut source={sources.film} />
           <p>{soundCredit}</p>
+          <p><LinkOut source={marchRecording.source} /> · Фрагмент, громкость снижена.</p>
+          <p><LinkOut source={paradeExcerpt.source} /> · Фрагмент парада, без звука.</p>
         </details>
         <div className="footer-bottom"><span>Цифровая выставка · 2026</span><a href="#top">Наверх <Icon name="up" size={16} /></a></div>
       </div>

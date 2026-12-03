@@ -139,6 +139,18 @@ export const citySites: CitySite[] = [
     photos: ['bolshoi-mask','pvo-roof'], sources: [{ title: 'Мосгорнаследие · Маскировка Москвы в 1941 году', url: 'https://um.mos.ru/upload/iblock/3b1/OBEKTOHRANIMOSKVA.pdf#page=155' }],
   },
   {
+    id: 'army-theatre', name: 'Театр Красной Армии', mapName: 'Театр Армии', position: [37.6154,55.7821], category: 'defense',
+    period: 'Лето — осень 1941', location: 'Площадь Коммуны, ныне Суворовская',
+    story: 'Пятиконечный план делал театр заметным с воздуха. В 1941 году фасады и кровлю замаскировали. На архивном снимке перед театром стоит зенитная батарея.',
+    photos: ['army-1941','army-now'], sources: [{ title: 'Мария Варденга · «Театр-невидимка»', url: 'https://www.mos.ru/upload/documents/files/6655/MN_1_2025_SCREEN.pdf#page=8' }],
+  },
+  {
+    id: 'manege', name: 'Московский Манеж', mapName: 'Манеж', position: [37.6135,55.7526], left: true, category: 'defense',
+    period: '1941', location: 'Манежная площадь',
+    story: 'Пятна на крыше и стенах разбивали очертания Манежа. Маскировка затрудняла поиск здания с воздуха. Сравни военный снимок со снимком 2024 года.',
+    photos: ['manege-1941','manege-now'], sources: [{ title: 'Главархив Москвы · Маскировка города', url: 'https://www.mos.ru/news/item/116955073/' }],
+  },
+  {
     id: 'kaluzhskaya', name: 'Большая Калужская улица', mapName: 'Б. Калужская', position: [37.5893,55.7143], left: true, category: 'defense',
     period: 'Ноябрь 1941', location: 'Ныне Ленинский проспект, район дома 26',
     story: 'На улицах сооружали баррикады и противотанковые заграждения. Снимок Александра Устинова показывает, как их устраивали на Большой Калужской. Параллельно жители работали на земляных укреплениях на подступах к городу.',
@@ -155,6 +167,22 @@ export const regionalReference: { name: string; position: Coordinates }[] = [
   { name: 'Брянск', position: [34.363,53.242] },
   { name: 'Орёл', position: [36.063,52.968] },
   { name: 'Кашира', position: [38.185,54.836] },
+]
+
+// Station coordinates outline the corridors. Intermediate bends are omitted.
+export const regionalRailways: Coordinates[][] = [
+  [[37.585,55.776],[37.303,55.678],[36.982,55.613],[36.720,55.575],[36.018,55.484],[35.824,55.500],[34.995,55.552],[34.302,55.198],[32.047,54.797]],
+  [[37.655,55.777],[37.427,55.894],[37.174,55.980],[37.068,56.067],[36.725,56.342],[36.040,56.828]],
+  [[37.632,55.792],[37.176,55.842],[36.845,55.915],[35.946,56.014],[35.511,56.039]],
+  [[37.659,55.757],[37.580,55.448],[37.476,55.149],[37.460,54.937],[37.577,54.206]],
+]
+
+export const capitalReferences: { name: string; position: Coordinates; offset?: number }[] = [
+  { name: 'Кремль', position: [37.6198,55.7498], offset: 19 },
+  { name: 'Белорусский вокзал', position: [37.582,55.7775], offset: -9 },
+  { name: 'Сокольники', position: [37.6803,55.7917], offset: -9 },
+  { name: 'Лефортово', position: [37.6921,55.761], offset: 14 },
+  { name: 'Даниловский район', position: [37.597,55.704], offset: -9 },
 ]
 
 export function sceneForEvent(id: string): FrontScene['id'] {

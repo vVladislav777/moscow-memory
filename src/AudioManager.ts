@@ -1,4 +1,4 @@
-import { soundscapes } from './data/sound'
+import { marchRecording, soundscapes } from './data/sound'
 import type { SoundScene, SoundTrack } from './data/sound'
 
 export type SoundSettings = { choice: 'sound' | 'silent' | null; volume: number; music: boolean; effects: boolean }
@@ -41,6 +41,7 @@ export class AudioManager {
   private duck?: GainNode
   private lanes?: Record<Lane, GainNode>
   private buffers = new Map<SoundTrack, AudioBuffer>()
+  private marchBuffer?: Promise<AudioBuffer | null>
   private active?: Bank
   private fading?: Bank
   private requested: SoundScene = 'intro'
@@ -117,11 +118,16 @@ export class AudioManager {
       const tracks = soundscapes[scene]
       if (tracks.effects || tracks.music) {
         try {
-          const { createTrack } = await import('./soundscapes')
-          if (revision !== this.revision || !this.enabled || context.state !== 'running' || document.hidden) return
-          for (const track of [tracks.effects, tracks.music]) {
-            if (track && !this.buffers.has(track)) this.buffers.set(track, createTrack(context, track))
+          const effect = tracks.effects
+          if (effect && !this.buffers.has(effect)) {
+            const { createTrack } = await import('./soundscapes')
+            this.buffers.set(effect, createTrack(context, effect))
           }
+          if (tracks.music && !this.buffers.has('march')) {
+            const march = await this.loadMarch(context)
+            if (march && context === this.context) this.buffers.set('march', march)
+          }
+          if (revision !== this.revision || !this.enabled || context.state !== 'running' || document.hidden) return
         } catch {
           if (revision === this.revision) {
             this.disable()
@@ -133,6 +139,20 @@ export class AudioManager {
       this.transition(scene, context)
     }
     this.report('playing')
+  }
+
+  private loadMarch(context: AudioContext) {
+    this.marchBuffer ??= fetch(import.meta.env.BASE_URL + marchRecording.file)
+      .then((response) => {
+        if (!response.ok) throw new Error('March unavailable')
+        return response.arrayBuffer()
+      })
+      .then((data) => context.decodeAudioData(data))
+      .catch(() => {
+        this.marchBuffer = undefined
+        return null
+      })
+    return this.marchBuffer
   }
 
   private transition(scene: SoundScene, context: AudioContext) {
@@ -153,10 +173,11 @@ export class AudioManager {
     const voices: Voice[] = []
     for (const lane of ['effects', 'music'] as const) {
       const track = tracks[lane]
-      if (!track || !this.lanes) continue
+      const buffer = track ? this.buffers.get(track) : undefined
+      if (!buffer || !this.lanes) continue
       const source = context.createBufferSource()
       const gain = context.createGain()
-      source.buffer = this.buffers.get(track) ?? null
+      source.buffer = buffer
       source.loop = true
       source.connect(gain)
       gain.connect(this.lanes[lane])

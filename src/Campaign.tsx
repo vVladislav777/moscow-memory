@@ -26,8 +26,7 @@ export function Campaign({ onChronicleScene, onTimelineScene }: {
   onTimelineScene: (scene: SoundScene) => void
 }) {
   const [index, setIndex] = useState(0)
-  const [sceneId, setSceneId] = useState<ReturnType<typeof sceneForEvent>>('approach')
-  const strip = useRef<HTMLDivElement>(null)
+  const [sceneId, setSceneId] = useState(() => sceneForEvent(events[0].id))
   const mapSection = useRef<HTMLElement>(null)
   const initialHash = useRef(location.hash)
   const [loadAtlas, setLoadAtlas] = useState(false)
@@ -51,12 +50,7 @@ export function Campaign({ onChronicleScene, onTimelineScene }: {
     setIndex(next)
     setSceneId(sceneForEvent(events[next].id))
     onTimelineScene(events[next].phase === 'counter' ? 'counter' : 'defense')
-    const tab = tabs.current[next]
-    const row = strip.current
-    if (tab && row) {
-      row.scrollTo({ left: Math.max(0, tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2), behavior: reduced ? 'instant' : 'smooth' })
-      if (focus) tab.focus({ preventScroll: true })
-    }
+    if (focus) tabs.current[next]?.focus()
   }
 
   function showEvent(id: string) {
@@ -68,38 +62,52 @@ export function Campaign({ onChronicleScene, onTimelineScene }: {
     <Chronicle onScene={onChronicleScene} onEvent={showEvent} />
     <section className="section paper" id="timeline" tabIndex={-1}>
       <div className="wrap">
-        <SectionHeading chapter="Ход битвы" title="Хронология">Семь дат от первого наступления на Москву до завершения битвы. Выбор даты открывает соответствующий этап на карте.</SectionHeading>
-        <div className="timeline-strip" ref={strip} role="group" aria-label="Даты Московской битвы">
-          {events.map((item, i) => <button key={item.id} ref={(node) => { tabs.current[i] = node }}
+        <SectionHeading chapter="Ход битвы" title="Хронология">От первых боёв на подступах к столице до весны 1942 года. Выбери событие, чтобы открыть фотографии и документы.</SectionHeading>
+        <div className="timeline-layout">
+          <ol className="timeline-index" aria-label="Даты Московской битвы">
+          {events.map((item, i) => <li key={item.id}><button ref={(node) => { tabs.current[i] = node }}
             className={'timepoint' + (i === index ? ' active' : '')}
             aria-pressed={i === index}
             aria-controls="timeline-event"
-            onClick={() => changeEvent(i)}
+            onClick={() => {
+              changeEvent(i)
+              if (window.matchMedia('(max-width: 760px)').matches) {
+                document.getElementById('timeline-event')?.scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'smooth' })
+              }
+            }}
             onKeyDown={(e) => {
-              const moves: Record<string, number> = { ArrowLeft: Math.max(0, i - 1), ArrowRight: Math.min(events.length - 1, i + 1), Home: 0, End: events.length - 1 }
+              const moves: Record<string, number> = { ArrowUp: Math.max(0, i - 1), ArrowDown: Math.min(events.length - 1, i + 1), Home: 0, End: events.length - 1 }
               if (!(e.key in moves)) return
               e.preventDefault()
               changeEvent(moves[e.key], true)
             }}
-          ><span>{item.shortDate}</span><small>{item.year}</small></button>)}
-        </div>
-        <div id="timeline-event" aria-live="polite">
+          ><span className="timeline-index-date">{item.shortDate}<small>{item.year}</small></span><span>{item.title}</span><Icon name="chevron" size={16} /></button></li>)}
+          </ol>
+          <div className="timeline-display" id="timeline-event" aria-live="polite">
           <motion.article key={event.id} className="timeline-story" initial={reduced ? false : { opacity: 0.6, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }}>
+            <header className="timeline-story-heading">
+              <p className="overline">{event.date} {event.year}</p>
+              <h3>{event.title}</h3>
+            </header>
             <figure className="timeline-photo">
               <Photo item={event.photo} />
               <figcaption><Credit item={event.photo} /></figcaption>
             </figure>
             <div className="timeline-copy">
-              <p className="overline">{event.date} {event.year}</p>
-              <h3>{event.title}</h3>
               <p>{event.text}</p>
               <p className="timeline-detail">{event.detail}</p>
               <div className="story-links">
                 <LinkOut source={event.source}>Исторический источник</LinkOut>
+                {event.id === 'parade' && <a className="source-link" href="#newsreel">Смотреть кинохронику <Icon name="play" size={15} /></a>}
                 <a className="source-link" href="#map" onClick={() => setSceneId(sceneForEvent(event.id))}>Показать на карте <Icon name="down" size={15} /></a>
               </div>
             </div>
           </motion.article>
+          <div className="timeline-pagination" aria-label="Листать события">
+            <button type="button" className="text-button" disabled={index === 0} onClick={() => changeEvent(index - 1)}><Icon name="left" size={16} />Предыдущее</button>
+            <button type="button" className="text-button" disabled={index === events.length - 1} onClick={() => changeEvent(index + 1)}>Следующее<Icon name="chevron" size={16} /></button>
+          </div>
+          </div>
         </div>
       </div>
     </section>
