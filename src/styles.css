@@ -31,13 +31,13 @@
   --photo-mat: #d3c7b1;
   color: var(--ink);
   background: var(--ink);
-  font: 400 var(--body-type)/1.62 var(--body);
+  font-family: var(--body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased; }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: var(--header); }
-body { margin: 0; min-width: 290px; }
+body { margin: 0; min-width: 290px; font-size: var(--body-type); }
 h1, h2, h3, p, figure, blockquote, ul, ol { margin: 0; }
 h1, h2, h3 { font-family: var(--heading); font-weight: 650; line-height: 1.04; text-wrap: balance; }
 p { line-height: 1.62; }
