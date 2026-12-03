@@ -28,7 +28,6 @@ function Hero({ audio }: { audio: ReturnType<typeof useMuseumSound> }) {
     </motion.div>
     <div className="hero-wash" />
     <div className="scene-grain" />
-    <div className="hero-frame" />
     <div className="wrap hero-inner">
       <motion.div className="hero-content" data-enter
         initial={reduced ? false : { opacity: 0, y: 13 }}
@@ -36,23 +35,26 @@ function Hero({ audio }: { audio: ReturnType<typeof useMuseumSound> }) {
         transition={{ duration: 0.7 }}
       >
         <p className="eyebrow hero-label"><span className="red-line" />Цифровая выставка <span className="hero-slash">/</span> 1941–1942</p>
-        <h1 id="hero-title">Москва<span>.</span><br />Рубеж памяти</h1>
-        <p className="hero-lede">Как сражался фронт и жила столица.<br className="desktop-break" /> К 85-летию контрнаступления под Москвой.</p>
+        <h1 id="hero-title">Москва<span className="hero-period">.</span>{' '}<span className="hero-title-line">Рубеж памяти</span></h1>
+        <p className="hero-lede">Битва за Москву и жизнь военной столицы.<br />К 85-летию контрнаступления.</p>
         <div className="hero-actions">
           {audio.settings.choice === null ? <>
-            <button type="button" className="button primary" onClick={() => {
+            <a className="button primary" href="#chronicle" onClick={audio.disable}>Начать путешествие <Icon name="down" /></a>
+            <button type="button" className="hero-sound" onClick={() => {
               audio.enable()
               requestAnimationFrame(() => start.current?.focus({ preventScroll: true }))
-            }}>Погрузиться со звуком <Icon name="sound" /></button>
-            <a className="button outline" href="#chronicle" onClick={audio.disable}>Продолжить без звука <Icon name="down" /></a>
+            }}><Icon name="sound" /> Включить звук</button>
           </> : <a className="button primary" href="#chronicle" ref={start} onClick={
             audio.settings.choice === 'sound' && audio.status === 'off' ? audio.enable : undefined
-          }>Войти в выставку <Icon name="down" /></a>}
+          }>Начать путешествие <Icon name="down" /></a>}
         </div>
       </motion.div>
-      <div className="hero-catalog">
-        <span className="hero-catalog-date"><span className="red-line" />Москва, 10 ноября 1941</span>
-        <Credit item="street" />
+      <div className="hero-foot">
+        <a className="hero-scroll" href="#chronicle" aria-label="Перейти к хронике"><Icon name="down" size={17} /> <span>К хронике</span></a>
+        <div className="hero-catalog">
+          <span className="hero-catalog-date"><span className="red-line" />Москва, 10 ноября 1941</span>
+          <Credit item="street" />
+        </div>
       </div>
     </div>
   </section>
@@ -60,6 +62,7 @@ function Hero({ audio }: { audio: ReturnType<typeof useMuseumSound> }) {
 
 export function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const reducedMotion = useReducedMotion()
   const menuButton = useRef<HTMLButtonElement>(null)
   const chapter = useCurrentChapter()
   const [chronicleScene, setChronicleScene] = useState<SoundScene>('defense')
@@ -112,12 +115,14 @@ export function App() {
         <Photo item="march" />
         <div className="memorial-shade" />
         <div className="scene-grain" />
-        <div className="wrap memorial-inner">
+        <motion.div className="wrap memorial-inner" initial={reducedMotion ? false : { opacity: .85 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: .55 }} transition={{ duration: .65 }}>
           <span className="red-line" />
-          <h2>Память начинается<br />с знания</h2>
+          <h2>Память начинается с знания</h2>
+          <blockquote className="memorial-quote">«Как тебе известно сейчас действуем на западе — на подступах к Москве».</blockquote>
+          <LinkOut className="credit memorial-reference" source={{ title: 'Г. К. Жуков. Письмо А. А. Жданову, 2 ноября 1941', url: media.letter.url }} />
           <a className="button outline" href="#sources">Источники выставки <Icon name="down" /></a>
           <Credit item="march" />
-        </div>
+        </motion.div>
       </section>
     </main>
     <footer className="footer dark" id="sources" tabIndex={-1}>

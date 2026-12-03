@@ -81,7 +81,7 @@ export function Campaign({ onChronicleScene, onTimelineScene }: {
               e.preventDefault()
               changeEvent(moves[e.key], true)
             }}
-          ><span>{item.shortDate}</span><small>{item.year}</small><i /></button>)}
+          ><span>{item.shortDate}</span><small>{item.year}</small></button>)}
         </div>
         <div id="timeline-event" aria-live="polite">
           <motion.article key={event.id} className="timeline-story" initial={reduced ? false : { opacity: 0.6, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }}>

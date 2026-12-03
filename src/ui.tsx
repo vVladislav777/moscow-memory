@@ -42,6 +42,7 @@ export function Photo({ item, className, priority = false }: { item: MediaKey; c
   const photo = media[item]
   return <img
     className={className}
+    data-media={item}
     src={asset('media/' + item + '.webp')}
     srcSet={'small' in photo && priority ? asset('media/' + item + '-small.webp') + ' 850w, ' + asset('media/' + item + '.webp') + ' 1500w' : undefined}
     sizes={priority ? '100vw' : undefined}

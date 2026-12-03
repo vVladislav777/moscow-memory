@@ -9,7 +9,7 @@ export function Youth() {
   const [picked, setPicked] = useState(0)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: opening, offset: ['start end', 'end start'] })
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.12])
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.045])
   const story = youthStories[picked]
 
   return <section className="youth-chapter paper" id="youth" tabIndex={-1} aria-labelledby="youth-heading">
@@ -26,8 +26,8 @@ export function Youth() {
       </div>
     </header>
     <div className="wrap youth-reading" id="youth-stories">
+      <h3 className="youth-reading-title">Им было столько же, сколько нам</h3>
       <div className="youth-navigation" role="group" aria-label="Темы главы «Тебе 17 лет»">
-        <h3>Истории ровесников</h3>
         {youthStories.map((item, index) => <button key={item.topic} aria-pressed={index === picked} aria-controls="youth-reading-panel" onClick={() => setPicked(index)}>{item.topic}<Icon name="chevron" size={16} /></button>)}
       </div>
       <article id="youth-reading-panel" aria-live="polite">

@@ -56,7 +56,7 @@ export function Archive() {
   const visible = exhibits.filter((item) => filter === 'Все' || item.category === filter)
   return <section className="section archive dark" id="archive" tabIndex={-1}>
     <div className="wrap">
-      <SectionHeading chapter="Первичные источники" title="Цифровой архив">Рассмотри фотографии и документы. На карточках указано, где хранится оригинал или опубликована цифровая копия.</SectionHeading>
+      <SectionHeading chapter="Первичные источники" title="Цифровой архив">Открой экспонат, чтобы рассмотреть снимок или документ и узнать, где хранится оригинал.</SectionHeading>
       <div className="archive-filter">
         <div className="choices" role="group" aria-label="Категории архива">
           {filters.map((name) => <button key={name} aria-pressed={filter === name} onClick={() => setFilter(name)}>{name}</button>)}
@@ -64,12 +64,12 @@ export function Archive() {
         <span aria-live="polite" className="archive-count">{visible.length} из {exhibits.length}</span>
       </div>
       <div className="archive-grid">
-        {visible.map((item) => <button key={item.id} className="archive-card" onClick={() => setOpen(item)}>
-          <div className={'archive-image' + (item.image && !item.sensitive ? '' : ' catalog-card')}>
+        {visible.map((item, index) => <button key={item.id} className={filter === 'Все' && index === 0 ? 'archive-card archive-feature' : 'archive-card'} onClick={() => setOpen(item)}>
+          <div className={'archive-image' + (item.image && !item.sensitive ? '' : ' catalog-card') + (item.category === 'Письма' || item.category === 'Документы' ? ' archive-document' : '')}>
             {item.image && !item.sensitive ? <Photo item={item.image} /> : <><Icon name="file" size={38} /><span>{item.date}</span></>}
             <span className="archive-open"><Icon name={item.category === 'Кинохроника' ? 'play' : 'expand'} /></span>
           </div>
-          <div className="archive-caption"><span>{item.category} / {item.date}</span><h3>{item.title}</h3></div>
+          <div className="archive-caption"><span className="archive-sequence" aria-hidden="true">{String(exhibits.indexOf(item) + 1).padStart(2, '0')}</span><span>{item.category} · {item.date}</span><h3>{item.title}</h3>{filter === 'Все' && index === 0 && <p>{item.description}</p>}</div>
         </button>)}
       </div>
     </div>
