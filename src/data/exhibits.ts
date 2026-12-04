@@ -63,7 +63,6 @@ type Comparison = {
   years: [string, string]
   description: string
   source?: Source
-  portrait?: boolean
 }
 
 export const comparisons: Comparison[] = [
@@ -73,7 +72,5 @@ export const comparisons: Comparison[] = [
   { title: 'Большой театр', then: 'bolshoi-mask', now: 'bolshoi-side', years: ['1941', '2025'], description: 'Осенью 1941 года фасад Большого театра скрывала маскировка. Сравни её с современным обликом здания. Снимки сделаны с разных точек Театральной площади.' },
   { title: 'Красная площадь', then: 'parade-square', now: 'red-mausoleum', years: ['1941', '2026'], description: 'Участники парада 7 ноября проходят мимо мавзолея и стены Кремля. Сенатская башня видна и на современном снимке.' },
   { title: 'Московский планетарий', then: 'planetarium-1941', now: 'planetarium-now', years: ['1941', '2026'], description: 'В 1941 году у здания планетария стояли зенитные орудия. На снимках разных лет легко узнать круглый корпус и купол.', source: { title: 'Главархив Москвы · Воздушная оборона столицы', url: 'https://www.mos.ru/news/item/69690073/' } },
-  { title: 'Малый театр', then: 'maly-1941', now: 'maly-now', years: ['1941', '2025'], description: 'На архивном снимке Бориса Вдовенко актёры Малого театра занимаются в оборонном кружке. На современном кадре виден фасад театра со стороны Театрального проезда.', source: { title: 'Главархив Москвы · Малый театр в годы войны', url: 'https://www.mos.ru/news/item/153361073/' } },
-  { title: 'Спасская башня', then: 'spasskaya-1941', now: 'spasskaya-now', years: ['1941', '2025'], portrait: true, description: 'На снимке Анатолия Гаранина от 10 сентября 1941 года башня возвышается над кремлёвской стеной. На современном кадре можно рассмотреть её часы и шатёр.' },
   { title: 'Станция «Маяковская»', then: 'metro-meeting', now: 'metro-mayakovskaya-now', years: ['1941', '2025'], description: '6 ноября 1941 года в зале станции прошло торжественное собрание. На современном снимке видны те же стальные арки центрального зала.', source: { title: 'Московский транспорт · Собрание на «Маяковской»', url: 'https://t.mos.ru/mostrans/all_news/124226' } },
 ]

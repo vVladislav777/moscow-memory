@@ -132,7 +132,7 @@ export function Compare() {
         <button aria-pressed={view === 'pair'} onClick={() => setView('pair')}>Два снимка рядом</button>
         <button aria-pressed={view === 'slider'} onClick={() => setView('slider')}>Ползунок</button>
       </div>
-      <figure className={item.portrait ? 'comparison is-portrait' : 'comparison'}>
+      <figure className="comparison">
         {view === 'pair' ? <div className="compare-pair">
           {([item.then, item.now] as const).map((photo, i) => <div key={photo} className="compare-plate">
             <Photo item={photo} />
