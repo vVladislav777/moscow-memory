@@ -16,14 +16,14 @@ export type SoundTrack = Exclude<(typeof soundscapes)[SoundScene]['effects' | 'm
 export type EffectTrack = Exclude<SoundTrack, 'march'>
 
 export const marchRecording = {
-  file: 'media/farewell-march.mp3',
+  file: 'media/internationale-1977.mp3',
   source: {
-    title: '«Прощание славянки» В. Агапкина · Оркестр Береговой охраны США, 2006',
-    url: 'https://commons.wikimedia.org/wiki/File:Farewell_of_Slavianka_(stereo).ogg',
+    title: '«Интернационал» Пьера Дегейтера · Оркестр Министерства обороны СССР под управлением Н. М. Назарова, 1977',
+    url: 'https://commons.wikimedia.org/wiki/File:The_Internationale_(1977_instrumental).ogg',
   },
 }
 
-export const soundCredit = 'В начале выставки звучит оркестровая запись марша «Прощание славянки». Шумовые эффекты созданы для выставки.'
+export const soundCredit = 'Звучит «Интернационал», государственный гимн СССР в 1941 году. Оркестровая запись 1977 года. Шумовые эффекты созданы для выставки.'
 
 export const chapters = [
   { id: 'top', name: 'Вступление', scene: 'intro' },

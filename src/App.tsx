@@ -9,7 +9,7 @@ import { Newsreel } from './Newsreel'
 import type { SoundScene } from './data/sound'
 import { Quiz } from './Participation'
 import { Credit, Icon, LinkOut, Photo, asset } from './ui'
-import { media, paradeExcerpt } from './data/media'
+import { media, moscowDefenceFilm, newsreelClips } from './data/media'
 import type { Media } from './data/media'
 import { sources } from './data/sources'
 
@@ -148,13 +148,14 @@ export function App() {
           </div>
         </div>
         <details className="credits-list">
-          <summary>Изображения, документы и права</summary>
+          <summary>Материалы выставки и права</summary>
           <ul>{Object.values(media).map((photo: Media) => <li key={photo.url}><LinkOut source={{ title: photo.credit, url: photo.url }} /> · {photo.licenseUrl ? <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a> : photo.license} · {photo.adaptation}</li>)}</ul>
           <p>Архивные описания сопровождаются ссылками на каталоги. Подписи к материалам и историческим сюжетам составлены для выставки.</p>
           <LinkOut source={sources.film} />
           <p>{soundCredit}</p>
-          <p><LinkOut source={marchRecording.source} /> · Фрагмент, громкость снижена.</p>
-          <p><LinkOut source={paradeExcerpt.source} /> · Фрагмент парада, без звука.</p>
+          <p><LinkOut source={marchRecording.source} /> · Громкость снижена. <LinkOut source={{ title: 'История гимна · Президентская библиотека', url: 'https://www.prlib.ru/history/618910' }} /></p>
+          <p><LinkOut source={newsreelClips[0].source} /> · Фрагмент парада, без звука.</p>
+          <p><LinkOut source={moscowDefenceFilm} /> · Три фрагмента без звука, обложки из кадров фильма. <LinkOut source={{ title: 'Карточка фильма · Музей ЦСДФ', url: 'https://csdfmuseum.ru/films/9' }} /></p>
         </details>
         <div className="footer-bottom"><span>Цифровая выставка · 2026</span><a href="#top">Наверх <Icon name="up" size={16} /></a></div>
       </div>

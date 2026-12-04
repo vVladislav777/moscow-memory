@@ -1,3 +1,5 @@
+import type { Source } from './sources'
+
 export interface Media {
   alt: string
   credit: string
@@ -72,11 +74,70 @@ export const media = {
 
 export type MediaKey = keyof typeof media
 
-export const paradeExcerpt = {
-  file: 'media/parade-1941.mp4',
-  title: 'Парад на Красной площади · 7 ноября 1941',
-  source: { title: 'Центральная студия кинохроники · П. Касаткин, Т. Бунимович', url: commons('Red Square military parade November 7, 1941.ogv') },
+export interface NewsreelClip {
+  id: string
+  title: string
+  date: string
+  duration: string
+  description: string
+  file: string
+  poster: string
+  source: Source
+  timecode?: string
+  coverCredit?: MediaKey
 }
+
+export const moscowDefenceFilm: Source = {
+  title: '«Разгром немецких войск под Москвой» · И. Копалин, Л. Варламов, 1942',
+  url: commons('Разгром немецких войск под Москвой (1942) документальный фильм.webm'),
+}
+
+export const newsreelClips: readonly [NewsreelClip, ...NewsreelClip[]] = [
+  {
+    id: 'parade',
+    title: 'Парад на Красной площади',
+    date: '7 ноября 1941',
+    duration: '0:18',
+    description: 'Колонны Красной армии проходят по Красной площади. Съёмка Центральной студии кинохроники.',
+    file: 'media/parade-1941.mp4',
+    poster: 'media/parade-square.webp',
+    coverCredit: 'parade-square',
+    source: { title: 'Центральная студия кинохроники · П. Касаткин, Т. Бунимович', url: commons('Red Square military parade November 7, 1941.ogv') },
+  },
+  {
+    id: 'barricades',
+    title: 'Москва строит укрепления',
+    date: 'Осень 1941',
+    duration: '0:33',
+    description: 'Москвичи наполняют мешки песком, складывают из них баррикады и копают рвы.',
+    file: 'media/newsreel-barricades.mp4',
+    poster: 'media/newsreel-barricades.webp',
+    source: moscowDefenceFilm,
+    timecode: '02:37–03:10',
+  },
+  {
+    id: 'workers',
+    title: 'В заводском цехе',
+    date: 'Осень 1941',
+    duration: '0:17',
+    description: 'В заводских цехах готовят боеприпасы. В кадре работницы у станков и ряды обработанных деталей.',
+    file: 'media/newsreel-workers.mp4',
+    poster: 'media/newsreel-workers.webp',
+    source: moscowDefenceFilm,
+    timecode: '05:33–05:50',
+  },
+  {
+    id: 'counteroffensive',
+    title: 'Зимнее контрнаступление',
+    date: 'Декабрь 1941',
+    duration: '0:28',
+    description: 'Советские танки идут через заснеженное поле. Этот эпизод следует за титрами о начале контрнаступления войск Западного фронта.',
+    file: 'media/newsreel-counteroffensive.mp4',
+    poster: 'media/newsreel-counteroffensive.webp',
+    source: moscowDefenceFilm,
+    timecode: '24:25–24:53',
+  },
+]
 
 export const paradeFilm = {
   stream: 'https://streammtk.prlib.ru/6818.mp4',
