@@ -50,6 +50,10 @@
 .compare-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-2); }
 .compare-plate { position: relative; min-width: 0; background: #d3c7b1; }
 .compare-plate img { aspect-ratio: 4 / 3; object-fit: contain; }
+.comparison.is-portrait .compare-pair { width: min(100%, 840px); margin-inline: auto; }
+.comparison.is-portrait .compare-plate img { aspect-ratio: 3 / 4; }
+.comparison.is-portrait .compare-frame { width: min(100%, 460px); margin-inline: auto; aspect-ratio: 3 / 4; }
+.comparison.is-portrait .compare-frame img { object-fit: contain; }
 .compare-plate .compare-year { top: auto; bottom: var(--space-1); left: var(--space-1); }
 .compare-caption .source-link { justify-self: start; margin-top: var(--space-1); }
 

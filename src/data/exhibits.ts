@@ -56,10 +56,24 @@ export const exhibits: Exhibit[] = [
   { id: 'film', title: 'Парад 7 ноября в кинохронике', date: '7 ноября 1941', category: 'Кинохроника', description: 'Фрагмент фильма «XXIV-й Октябрь». Центральная студия кинохроники, 1941 год. Продолжительность — 14 минут 18 секунд, без звука. Подлинник хранится в РГАКФД, учётный № 5614. Видеопоток предоставлен Президентской библиотекой.', image: 'parade-square', source: paradeFilm.source },
 ]
 
-export const comparisons = [
+type Comparison = {
+  title: string
+  then: MediaKey
+  now: MediaKey
+  years: [string, string]
+  description: string
+  source?: Source
+  portrait?: boolean
+}
+
+export const comparisons: Comparison[] = [
   { title: 'Театр Российской Армии', then: 'army-1941', now: 'army-now', years: ['1941', '2022'], description: 'В плане здание напоминает пятиконечную звезду. В 1941 году его раскрасили под городские кварталы, чтобы с воздуха контуры театра терялись. На архивном снимке перед театром стоит зенитная батарея.', source: { title: 'Мария Варденга · «Театр-невидимка»', url: 'https://www.mos.ru/upload/documents/files/6655/MN_1_2025_SCREEN.pdf#page=8' } },
   { title: 'Московский Манеж', then: 'manege-1941', now: 'manege-now', years: ['1941', '2024'], description: 'В 1941 году крышу и фасады Манежа замаскировали. На архивной фотографии заметно, как рисунок разбивает длинный фасад здания.', source: { title: 'Главархив Москвы · Маскировка города', url: 'https://www.mos.ru/news/item/116955073/' } },
   { title: 'Станция «Курская»', then: 'metro-kurskaya', now: 'metro-kurskaya-hall', years: ['1941', '2008'], description: 'Во время налётов станция служила укрытием. В зале открыли библиотеку для тех, кто ждал отбоя воздушной тревоги.', source: { title: 'Главархив Москвы · Библиотека в метро', url: 'https://www.mos.ru/news/item/153515073/' } },
   { title: 'Большой театр', then: 'bolshoi-mask', now: 'bolshoi-side', years: ['1941', '2025'], description: 'Осенью 1941 года фасад Большого театра скрывала маскировка. Сравни её с современным обликом здания. Снимки сделаны с разных точек Театральной площади.' },
   { title: 'Красная площадь', then: 'parade-square', now: 'red-mausoleum', years: ['1941', '2026'], description: 'Участники парада 7 ноября проходят мимо мавзолея и стены Кремля. Сенатская башня видна и на современном снимке.' },
-] satisfies { title: string; then: MediaKey; now: MediaKey; years: string[]; description: string; source?: Source }[]
+  { title: 'Московский планетарий', then: 'planetarium-1941', now: 'planetarium-now', years: ['1941', '2026'], description: 'В 1941 году у здания планетария стояли зенитные орудия. На снимках разных лет легко узнать круглый корпус и купол.', source: { title: 'Главархив Москвы · Воздушная оборона столицы', url: 'https://www.mos.ru/news/item/69690073/' } },
+  { title: 'Малый театр', then: 'maly-1941', now: 'maly-now', years: ['1941', '2025'], description: 'На архивном снимке Бориса Вдовенко актёры Малого театра занимаются в оборонном кружке. На современном кадре виден фасад театра со стороны Театрального проезда.', source: { title: 'Главархив Москвы · Малый театр в годы войны', url: 'https://www.mos.ru/news/item/153361073/' } },
+  { title: 'Спасская башня', then: 'spasskaya-1941', now: 'spasskaya-now', years: ['1941', '2025'], portrait: true, description: 'На снимке Анатолия Гаранина от 10 сентября 1941 года башня возвышается над кремлёвской стеной. На современном кадре можно рассмотреть её часы и шатёр.' },
+  { title: 'Станция «Маяковская»', then: 'metro-meeting', now: 'metro-mayakovskaya-now', years: ['1941', '2025'], description: '6 ноября 1941 года в зале станции прошло торжественное собрание. На современном снимке видны те же стальные арки центрального зала.', source: { title: 'Московский транспорт · Собрание на «Маяковской»', url: 'https://t.mos.ru/mostrans/all_news/124226' } },
+]

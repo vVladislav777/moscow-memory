@@ -124,7 +124,7 @@ export function Compare() {
   const item = comparisons[index]
   return <section className="section compare paper" id="compare" tabIndex={-1}>
     <div className="wrap">
-      <SectionHeading chapter="Один город. Разные годы" title="Москва тогда и сейчас">Пять мест Москвы на военных и более поздних снимках. Сравни фотографии рядом или наложи одну на другую.</SectionHeading>
+      <SectionHeading chapter="Один город. Разные годы" title="Москва тогда и сейчас">Снимки Москвы 1941 года и наших дней. Сравни фотографии рядом или наложи одну на другую.</SectionHeading>
       <div className="choices compare-tabs" role="group" aria-label="Место для сравнения">
         {comparisons.map((pair, i) => <button key={pair.title} aria-pressed={index === i} onClick={() => { setIndex(i); setPosition(52) }}>{pair.title}</button>)}
       </div>
@@ -132,7 +132,7 @@ export function Compare() {
         <button aria-pressed={view === 'pair'} onClick={() => setView('pair')}>Два снимка рядом</button>
         <button aria-pressed={view === 'slider'} onClick={() => setView('slider')}>Ползунок</button>
       </div>
-      <figure className="comparison">
+      <figure className={item.portrait ? 'comparison is-portrait' : 'comparison'}>
         {view === 'pair' ? <div className="compare-pair">
           {([item.then, item.now] as const).map((photo, i) => <div key={photo} className="compare-plate">
             <Photo item={photo} />
@@ -145,7 +145,7 @@ export function Compare() {
           <div className="compare-divider" aria-hidden="true" style={{ left: position + '%' }}><span><Icon name="compare" size={24} /></span></div>
           <input type="range" min={0} max={100} value={position} aria-label="Доля архивного снимка" aria-valuetext={position + '% архивного снимка'} onChange={(event) => setPosition(Number(event.target.value))} />
         </div>}
-        <figcaption className="compare-caption"><div><p>{item.description}</p>{'source' in item && item.source && <LinkOut source={item.source} />}</div><div><Credit item={item.then} /><Credit item={item.now} /></div></figcaption>
+        <figcaption className="compare-caption"><div><p>{item.description}</p>{item.source && <LinkOut source={item.source} />}</div><div><Credit item={item.then} /><Credit item={item.now} /></div></figcaption>
       </figure>
     </div>
   </section>
