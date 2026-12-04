@@ -5,6 +5,12 @@ export interface Source {
 
 export const sources = {
   battle: { title: 'Президентская библиотека · Битва под Москвой', url: 'https://www.prlib.ru/history/2002744' },
+  battleStart: { title: 'Президентская библиотека · Начало Битвы за Москву', url: 'https://www.prlib.ru/history/619587' },
+  bryanskOperation: { title: 'Военно-исторический журнал · Боевые действия Брянского фронта', url: 'https://history.milportal.ru/boevye-dejstviya3-j-armii/' },
+  moscowOperations: { title: 'Военно-исторический журнал · Начало Битвы за Москву', url: 'https://history.milportal.ru/k-85-letiyu-nachala-bitvy-za-moskvu/' },
+  maloyaroslavetsOperation: { title: 'Президентская библиотека · Освобождение Малоярославца', url: 'https://www.prlib.ru/history/1831749' },
+  kalininOperation: { title: 'ЦАМО · Донесение об освобождении Калинина', url: 'https://www.prlib.ru/item/1864605' },
+  kalugaOperation: { title: 'ЦАМО · Доклад об освобождении Калуги', url: 'https://docs.historyrussia.org/ru/nodes/189254' },
   end: { title: 'Артиллерийский музей · К 80-летию окончания битвы', url: 'https://museum-artillery.ru/ru/temporal/exhibitions-archive/k-80-letiyu-okonchaniya-bitvyi-za-moskvu.html' },
   siege: { title: 'РГАСПИ · Постановление ГКО № 813', url: 'https://www.prlib.ru/item/1339595' },
   parade: { title: 'Президентская библиотека · Парад 7 ноября', url: 'https://www.prlib.ru/history/619695' },

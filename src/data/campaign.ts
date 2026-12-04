@@ -3,6 +3,7 @@ import type { MediaKey } from './media'
 
 export type Phase = 'defense' | 'counter' | 'rear'
 export type PlaceId = 'moscow' | 'volokolamsk' | 'mozhaysk' | 'klin' | 'istra' | 'naro' | 'dmitrov' | 'serpukhov' | 'tula' | 'kryukovo'
+  | 'vyazma' | 'bryansk' | 'kalinin' | 'kashira' | 'yakhroma' | 'kaluga' | 'maloyaroslavets'
 
 export interface CampaignEvent {
   id: string
@@ -88,5 +89,12 @@ export const places: Place[] = [
   { id: 'kryukovo', name: 'Крюково', lat: 55.981, lon: 37.173, phases: ['defense', 'counter'], date: 'Конец ноября — начало декабря 1941', text: 'У станции Крюково шли бои на северо-западных подступах к Москве. В начале декабря советские войска заняли Крюково. Конный патруль на снимке появился здесь уже после боёв.', source: 'battle', image: 'kryukovo', related: 'november' },
   { id: 'serpukhov', name: 'Серпухов', lat: 54.915, lon: 37.413, phases: ['defense'], date: 'Осень 1941', text: 'Серпуховское направление прикрывало подступы к столице с юго-запада. Бои на этом участке связывали оборону Наро-Фоминского и Тульского направлений.', source: 'maps', image: 'serpukhov-view', related: 'november' },
   { id: 'tula', name: 'Тула', lat: 54.193, lon: 37.617, phases: ['defense', 'counter'], date: 'Октябрь — декабрь 1941', text: 'Оборона Тулы осложнила попытку обойти Москву с юга. С началом декабрьского контрнаступления советские части отбросили немецкие войска от города.', source: 'battle', image: 'tula-photo', related: 'counter' },
+  { id: 'vyazma', name: 'Вязьма', lat: 55.2104, lon: 34.3000, phases: ['defense'], date: 'Октябрь 1941', text: 'У Вязьмы сомкнулись северная и южная группировки немецких войск. К 7 октября несколько советских армий оказались в окружении. Посмотри, как эти два удара сходятся на карте начала наступления.', source: 'battleStart', image: 'map-defense', related: 'typhoon' },
+  { id: 'bryansk', name: 'Брянск', lat: 53.2422, lon: 34.3662, phases: ['defense'], date: '30 сентября — 6 октября 1941', text: 'Операция «Тайфун» началась на брянском направлении. Немецкие соединения продвинулись к Орлу и обошли Брянск с юго-востока. Город был занят 6 октября.', source: 'bryanskOperation', image: 'map-defense', related: 'typhoon' },
+  { id: 'kalinin', name: 'Калинин', lat: 56.859, lon: 35.9203, phases: ['defense', 'counter'], date: 'Октябрь — декабрь 1941', text: 'Калинин, нынешняя Тверь, находился на северном фланге Московской битвы. В декабре войска Калининского фронта участвовали в контрнаступлении. Город освободили 16 декабря.', source: 'kalininOperation', image: 'map-counter', related: 'counter' },
+  { id: 'yakhroma', name: 'Яхрома', lat: 56.2903, lon: 37.4838, phases: ['defense'], date: 'Конец ноября 1941', text: 'У Яхромы шли бои за переправу через канал Москва — Волга и Перемиловскую высоту, расположенную на восточном берегу.', source: 'moscowOperations', image: 'dmitrov-photo', related: 'november' },
+  { id: 'kashira', name: 'Кашира', lat: 54.8378, lon: 38.1500, phases: ['defense'], date: 'Конец ноября 1941', text: 'Кашира стояла на южном направлении, по которому немецкие войска пытались обойти Тулу. В конце ноября Красная армия нанесла контрудар в районе Каширы.', source: 'moscowOperations', image: 'map-defense', related: 'november' },
+  { id: 'kaluga', name: 'Калуга', lat: 54.5104, lon: 36.2595, phases: ['defense', 'counter'], date: '30 декабря 1941', text: 'Калуга была одним из узлов Можайской линии обороны. Во время контрнаступления к городу выдвигались части 50-й армии. Калугу освободили 30 декабря.', source: 'kalugaOperation', image: 'map-counter', related: 'counter' },
+  { id: 'maloyaroslavets', name: 'Малоярославец', lat: 55.0125, lon: 36.4595, phases: ['defense', 'counter'], date: '2 января 1942', text: 'Малоярославец был одним из узлов обороны на юго-западном направлении. В ходе контрнаступления 43-я армия продвигалась к городу через район Балабанова.', source: 'maloyaroslavetsOperation', image: 'map-counter', related: 'counter', labelLeft: true },
 ]
 

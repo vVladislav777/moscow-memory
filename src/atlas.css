@@ -23,6 +23,7 @@
 .atlas-toolbar .choices { gap: 8px; }
 .atlas-toolbar .choices button { min-height: 45px; }
 .atlas-toolbar .choices button > * { display: block; }
+.atlas-toolbar .choices button .atlas-phase-short { display: none; }
 .atlas-toolbar small { color: #efe1ca; font: 400 var(--caption-type)/1.4 var(--body); margin-top: 4px; }
 .atlas-layout {
   display: grid;
@@ -31,17 +32,13 @@
   background: #242621;
 }
 .atlas-canvas { min-width: 0; align-self: start; }
-.atlas-stage { position: relative; overflow: hidden; background: #2a2d25; isolation: isolate; }
+.atlas-stage { position: relative; overflow: hidden; background: #2a2d25; isolation: isolate; touch-action: none; }
 .atlas-map { display: block; width: 100%; aspect-ratio: 860 / 570; cursor: grab; touch-action: none; user-select: none; }
+.atlas-map-region { aspect-ratio: 860 / 615; }
 .atlas-map.dragging, .atlas-map.dragging [data-map-hit] { cursor: grabbing; }
 .atlas-map:focus-visible { outline-offset: -3px; }
-#atlas-grid path { fill: none; stroke: #b6a98728; stroke-width: 1px; }
 #atlas-tip-german { fill: var(--german-color); }
 #atlas-tip-soviet { fill: var(--soviet-color); }
-.atlas-water path { fill: none; stroke: #86a79e; opacity: .48; stroke-width: 1.5px; stroke-linecap: round; }
-.atlas-water .moskva { stroke-width: 4px; }
-.atlas-water .yauza { stroke-width: 2px; }
-.atlas-river-label { fill: #b1c6be; font: 510 14px var(--ui); }
 .atlas-reference circle { fill: #a9a696; }
 .atlas-reference text { fill: #c1bbab; font: 470 14px var(--ui); }
 .atlas-direction, .atlas-front, .atlas-pin { cursor: pointer; }
@@ -65,9 +62,10 @@
 .atlas-pin-ring { fill: #22241e; stroke: currentColor; stroke-width: 1px; opacity: .65; }
 .atlas-pin:hover .atlas-pin-ring, .atlas-pin:focus-visible .atlas-pin-ring, .atlas-pin.is-selected .atlas-pin-ring { stroke: #f8ecd5; stroke-width: 2.2px; opacity: 1; }
 .atlas-direction, .atlas-front { outline: none; }
-.atlas-route-hit, .atlas-arrow, .atlas-front-line { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.atlas-route-hit { stroke: transparent; stroke-width: 20px; }
+.atlas-route-hit, .atlas-arrow, .atlas-arrow-casing, .atlas-front-line { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.atlas-route-hit { stroke: transparent; stroke-width: 24px; }
 .atlas-arrow { stroke: var(--german-color); stroke-width: 4px; }
+.atlas-arrow-casing { stroke: #f7eed5; stroke-width: 6px; }
 .atlas-direction.soviet .atlas-arrow { stroke: var(--soviet-color); }
 .atlas-front-line { stroke: var(--front-color); stroke-width: 2.5px; stroke-dasharray: 4 5; }
 .atlas-direction:hover .atlas-arrow, .atlas-direction:focus-visible .atlas-arrow, .atlas-direction.is-selected .atlas-arrow { stroke-width: 5.5px; filter: drop-shadow(0 0 2px #f4e3bf); }
@@ -138,10 +136,8 @@
 @media (max-width: 430px) {
   .atlas-modes { gap: 6px; }
   .atlas-toolbar .choices button { padding: 6px 8px; font-size: .875rem; }
-  .atlas-zoom .icon-button { min-width: 32px; min-height: 32px; }
 }
 @media (max-width: 850px) {
-  .atlas-reference text { display: none; }
   .atlas-pin-ring { stroke-width: 1.3px; }
 }
 
@@ -152,15 +148,14 @@
   --factory-color: #93602c;
   --shelter-color: #246965;
   --defense-color: #904232;
-  --atlas-land: #ddd4bd;
+  --atlas-land: #eae2ca;
 }
 .atlas-layout { grid-template-columns: minmax(0, 2.45fr) minmax(260px, 1fr); align-items: start; border-color: #82735d; }
 .atlas-stage { background: var(--atlas-land); }
-#atlas-grid path { stroke: #7063472e; }
-.atlas-water path { stroke: #416f71; opacity: .53; }
-.atlas-river-label { fill: #31555a; font-family: var(--body); paint-order: stroke; stroke: var(--atlas-land); stroke-width: 3px; }
-.atlas-reference circle { fill: #837355; }
-.atlas-reference text { fill: #5b5141; font: 400 12px var(--body); paint-order: stroke; stroke: var(--atlas-land); stroke-width: 2.5px; }
+.atlas-geography, .atlas-references { pointer-events: none; }
+.atlas-reference circle { fill: #685b47; }
+.atlas-reference text { fill: #4c4131; font: 560 12.5px var(--body); paint-order: stroke; stroke: var(--atlas-land); stroke-width: 3px; stroke-linejoin: round; }
+.atlas-reference.is-water text { fill: #274c51; font-style: italic; }
 .atlas-railways path { fill: none; stroke: #746956; stroke-width: 1.4px; stroke-dasharray: 6 3; vector-effect: non-scaling-stroke; opacity: .8; }
 .atlas-pin, .atlas-pin.town { color: #382e23; }
 .atlas-pin.capital { color: #78382b; }
@@ -174,10 +169,11 @@
 .atlas-scale { position: absolute; inset: auto 0 11px 12px; color: #3e3528; font: 400 .75rem/1.1 var(--body); pointer-events: none; }
 .atlas-scale i { display: block; position: relative; height: 6px; min-width: 1px; border: 1px solid #5b4a32; border-top: 0; margin-top: 2px; }
 .atlas-scale span { padding: 2px 3px; background: #e8dfcbce; }
-.atlas-zoom .icon-button { background: #eee5ce; color: var(--ink); border-color: #786b56; }
+.atlas-zoom .icon-button { min-width: 44px; min-height: 44px; background: #eee5ce; color: var(--ink); border-color: #786b56; }
 .atlas-zoom .icon-button:hover:not(:disabled) { background: #d3c4a4; }
 .atlas-zoom .icon-button:disabled { background: #d8cbb1; color: #605745; opacity: 1; }
 .atlas-controls label { min-height: 38px; }
+.atlas-controls .text-button { color: #e6ba9b; min-height: 44px; font-size: inherit; }
 .legend-rail { width: 20px; border-top: 2px dashed #b6aa90; }
 .atlas-controls .legend-line { border-color: #d8aa77; }
 .atlas-controls .legend-arrow { background: #e48d77; color: #e48d77; }
@@ -187,11 +183,14 @@
 .legend-symbol.defense { background: #e09984; }
 .atlas-center { color: #e6ba9b; min-height: 44px; margin-block: 4px; }
 .atlas-detail { align-self: stretch; min-width: 0; }
+.atlas-detail-jump { display: none; }
 .atlas-index { padding-block-start: var(--space-2); border-top: 1px solid var(--dark-rule); }
 .atlas-index button { padding: 7px 10px; min-height: 38px; }
 @media (max-width: 850px) {
   .atlas-layout { grid-template-columns: minmax(0,1fr); }
   .atlas-index button { min-height: 44px; }
+  .atlas-detail-jump { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px var(--space-2); width: 100%; min-height: 48px; border: 0; border-top: 1px solid var(--dark-rule); color: #efc3ab; background: #29261e; text-align: left; }
+  .atlas-detail-jump span { margin-right: auto; font-weight: 650; color: var(--paper); }
 }
 
 .atlas-city {
@@ -211,16 +210,15 @@
 .atlas-search input, .atlas-mobile-filter select { width: 100%; min-height: 44px; padding: 8px 11px; color: var(--paper); background: #22231d; border: 1px solid var(--dark-rule); font-size: max(1rem, var(--control-type)); }
 .atlas-search input::placeholder { color: #bfb4a2; }
 .atlas-city-layers { display: flex; flex-wrap: wrap; column-gap: var(--space-2); align-items: center; }
-.atlas-city-layers label, .atlas-city-layers .text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--control-type); }
+.atlas-city-layers label, .atlas-city-layers .text-button, .atlas-city-layers .source-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--control-type); }
 .atlas-city-layers label { cursor: pointer; }
 .atlas-city-layers input { accent-color: #b16654; margin: 0; }
 .atlas-city-layers .text-button { color: #e6ba9b; }
 .atlas-city .atlas-layout { grid-template-columns: minmax(0, 1fr) clamp(250px, 23vw, 345px); }
 .atlas-map-city { aspect-ratio: 1.62; }
-.atlas-city-sheet { filter: saturate(.72); pointer-events: none; }
-.atlas-city-guide, .atlas-city-river { pointer-events: none; }
-.atlas-city-guide circle { fill: #665942; }
-.atlas-city-guide text, .atlas-metro-stop text { fill: #3e372a; font: 560 12.5px var(--body); paint-order: stroke; stroke: #f3ead4; stroke-width: 3px; stroke-linejoin: round; }
+.atlas-metro-stop text { fill: #3e372a; font: 560 12.5px var(--body); paint-order: stroke; stroke: #f3ead4; stroke-width: 3px; stroke-linejoin: round; }
+.atlas-map-region .atlas-pin.town .atlas-pin-ring { r: 8px; }
+.atlas-map-region .atlas-pin.town text { font-size: 13px; }
 .atlas-city .atlas-pin text { fill: #282219; stroke: #faf2dd; stroke-width: 4.6px; }
 .atlas-city .atlas-pin.is-selected text { fill: #662b24; stroke: #fff7df; }
 .atlas-city .atlas-pin-ring { fill: #fff4d8; opacity: 1; }
@@ -233,7 +231,6 @@
 .atlas-metro-stop { cursor: pointer; }
 .atlas-stop-dot { fill: #fff9e8; stroke-width: 2px; }
 .atlas-metro-stop:hover .atlas-stop-dot, .atlas-metro-stop:focus-visible .atlas-stop-dot, .atlas-metro-stop[aria-pressed=true] .atlas-stop-dot { r: 6.5px; }
-.atlas-city .atlas-zoom .icon-button { min-width: 44px; min-height: 44px; }
 .atlas-city-index { margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--dark-rule); }
 .atlas-city-index .overline { margin-bottom: var(--space-1); }
 .atlas-city-index ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 0 var(--space-2); list-style: none; padding: 0; }
@@ -241,15 +238,20 @@
 .atlas-city-index button:hover, .atlas-city-index button[aria-pressed=true] { background: #a8785522; color: #fff0d6; }
 .atlas-city .map-note .source-link { display: inline; font: inherit; }
 .atlas-city .map-note .source-link svg { vertical-align: middle; margin-left: .2em; }
-.atlas-city .atlas-layout:fullscreen { overflow: auto; }
-.atlas-city .atlas-layout:fullscreen .atlas-map-city { height: min(88svh, 980px); aspect-ratio: auto; }
+.atlas-layout:fullscreen { overflow: auto; }
+.atlas-layout:fullscreen .atlas-map { height: min(88svh, 980px); aspect-ratio: auto; }
 @media (max-width: 920px) {
   .atlas-city .atlas-layout { grid-template-columns: minmax(0, 1fr); }
   .atlas-city .atlas-detail { border-left: 0; border-top: 1px solid #655e50; }
 }
 @media (max-width: 650px) {
-  .atlas-map-city { height: clamp(390px, 61svh, 540px); aspect-ratio: auto; }
-  .atlas-city .atlas-layout:fullscreen .atlas-map-city { height: 74svh; }
+  .atlas-map { height: clamp(358px, 51svh, 460px); aspect-ratio: auto; }
+  .atlas-layout:fullscreen .atlas-map { height: 74svh; }
+  .atlas-region .atlas-toolbar .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .atlas-region .atlas-toolbar .choices button { min-height: 60px; padding-inline: 5px; line-height: 1.15; }
+  .atlas-region .atlas-toolbar small { font-size: .69rem; }
+  .atlas-toolbar .choices button .atlas-phase-full { display: none; }
+  .atlas-toolbar .choices button .atlas-phase-short { display: block; }
   .atlas-city .atlas-toolbar { display: none; }
   .atlas-city-tools { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: end; gap: 2px var(--space-1); padding-block: var(--space-2) var(--space-1); }
   .atlas-mobile-filter { display: grid; gap: 5px; font-size: var(--caption-type); color: var(--dark-muted); }

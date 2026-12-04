@@ -3,6 +3,8 @@ import { useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { AtlasViewport } from './AtlasViewport'
 import type { AtlasView } from './AtlasViewport'
+import { atlasGeography, capital, regional } from './atlasGeography'
+import type { AtlasMode } from './atlasGeography'
 import { ArchiveViewer } from './Exhibits'
 import { asset, Credit, Icon, LinkOut, Photo } from './ui'
 import { frontScenes, regionalRailways, regionalReference } from './data/atlas'
@@ -14,17 +16,13 @@ import type { PlaceId } from './data/campaign'
 import type { Exhibit } from './data/exhibits'
 import { media } from './data/media'
 import type { MediaKey } from './data/media'
-import rivers from './data/rivers.json'
-import moscowRivers from './data/moscow-rivers.json'
 
 type SceneId = typeof frontScenes[number]['id']
-type Mode = 'region' | 'city'
+type Mode = AtlasMode
 type Filter = CityCategory | 'all'
 type Detail = { kind: 'front' } | { kind: 'city' | 'place' | 'direction' | 'metro'; id: string }
 type Trigger = HTMLElement | SVGElement
 
-const regional = ([lon, lat]: Coordinates) => [45 + (lon - 30.5) * 77, 28 + (57.34 - lat) * 114] as const
-const capital = ([lon, lat]: Coordinates) => [(lon - 37.459) * 2440, (55.835 - lat) * 4100] as const
 function trace(points: readonly number[][] | Coordinates[], project: (p: Coordinates) => Coordinates) {
   return points.map(([lon, lat], index) => {
     const [x, y] = project([lon, lat])
@@ -32,14 +30,17 @@ function trace(points: readonly number[][] | Coordinates[], project: (p: Coordin
   }).join(' ')
 }
 const railways = regionalRailways.map((line) => trace(line, regional))
-const regionWater = rivers.map((line) => trace(line, regional))
-const cityWater = Object.entries(moscowRivers).flatMap(([name, paths]) => paths.map((line) => ({ name, path: trace(line, capital) })))
+const campaignLines = Object.fromEntries(frontScenes.map((scene) => [scene.id, {
+  front: trace(scene.line, regional),
+  directions: Object.fromEntries(scene.directions.map((direction) => [direction.id, trace(direction.points, regional)])),
+}]))
 const regions = {
   typhoon: 'battle',
   approach: 'march',
   counter: 'battle',
 } as const
 const cityFilters = [['all', 'Все места'], ...Object.entries(cityCategories)] as [Filter, string][]
+const shortPhaseNames = { typhoon: 'Тайфун', approach: 'Подступы', counter: 'Контрудар' }
 
 function activate(event: KeyboardEvent<SVGGElement>, action: (target: SVGElement) => void) {
   if (event.key !== 'Enter' && event.key !== ' ') return
@@ -48,7 +49,7 @@ function activate(event: KeyboardEvent<SVGGElement>, action: (target: SVGElement
 }
 
 type PinLabel = { x: number; y: number; anchor: 'start' | 'middle' | 'end' }
-type LabelEntry = { id: string; caption: string; position: Coordinates; left?: boolean }
+type LabelEntry = { id: string; caption: string; position: Coordinates; left?: boolean; water?: boolean }
 type Rectangle = AtlasView['bounds']
 
 function intersects(a: Rectangle, b: Rectangle) {
@@ -59,24 +60,31 @@ function within([x, y]: Coordinates, bounds: Rectangle) {
   return x > bounds.left && x < bounds.right && y > bounds.top && y < bounds.bottom
 }
 
-function cityLabels(entries: LabelEntry[], secondary: LabelEntry[], view: AtlasView) {
+function mapLabels(entries: LabelEntry[], secondary: LabelEntry[], view: AtlasView) {
   const { bounds, scale } = view
   const occupied = entries.map(({ position: [x, y] }) => ({
     left: x - 11 * scale, right: x + 11 * scale, top: y - 11 * scale, bottom: y + 11 * scale,
   }))
+  occupied.push(
+    { left: bounds.right - 64 * scale, right: bounds.right, top: bounds.top, bottom: bounds.top + 64 * scale },
+    { left: bounds.right - 60 * scale, right: bounds.right, top: bounds.bottom - 208 * scale, bottom: bounds.bottom },
+    { left: bounds.left, right: bounds.left + 97 * scale, top: bounds.bottom - 31 * scale, bottom: bounds.bottom },
+  )
   const output = new Map<string, PinLabel>()
   for (const { id, caption, position: [x, y], left } of entries.concat(secondary)) {
-    const width = (caption.length * 7.6 + 8) * scale
+    const width = (caption.length * (id === 'moscow' ? 11 : 7.8) + 10) * scale
     const right: PinLabel = { x: 16, y: 5, anchor: 'start' }
     const west: PinLabel = { x: -16, y: 5, anchor: 'end' }
     const alternatives: PinLabel[] = left ? [west, right] : [right, west]
     alternatives.push({ x: 0, y: -16, anchor: 'middle' }, { x: 0, y: 27, anchor: 'middle' })
-    if (id === 'red-square') alternatives.push({ ...right, y: 17 }, { ...west, y: -9 })
+    if (id === 'red-square' || id === 'moscow') alternatives.push({ ...right, y: 17 }, { ...west, y: -9 })
+    if (id === 'moscow') alternatives.push({ x: 24, y: 28, anchor: 'middle' }, { x: -26, y: 29, anchor: 'middle' })
+    if (id === 'red-square') alternatives.push({ x: 36, y: 25, anchor: 'middle' })
     for (const option of alternatives) {
       const start = x + option.x * scale - (option.anchor === 'end' ? width : option.anchor === 'middle' ? width / 2 : 0)
       const bottom = y + (option.y + 4) * scale
       const box = { left: start, top: bottom - 19 * scale, right: start + width, bottom }
-      if (!within([box.left, box.top], bounds) || !within([box.right, box.bottom], bounds) || occupied.some((rect) => intersects(rect, box))) continue
+      if (!within([box.left - 4 * scale, box.top], bounds) || !within([box.right + 4 * scale, box.bottom], bounds) || occupied.some((rect) => intersects(rect, box))) continue
       output.set(id, option)
       occupied.push(box)
       break
@@ -85,8 +93,8 @@ function cityLabels(entries: LabelEntry[], secondary: LabelEntry[], view: AtlasV
   return output
 }
 
-function PointMark({ position, label, name, scale, kind, active, left, dy = 0, placement, onSelect }: {
-  position: Coordinates; label?: string; name: string; scale: number; kind: string; active: boolean; left?: boolean; dy?: number;
+function PointMark({ position, label, name, scale, kind, active, placement, onSelect }: {
+  position: Coordinates; label?: string; name: string; scale: number; kind: string; active: boolean;
   placement?: PinLabel; onSelect: (target: SVGElement) => void
 }) {
   const shape = kind === 'factory' ? <rect x={-5.5} y={-5.5} width="11" height="11" />
@@ -101,8 +109,7 @@ function PointMark({ position, label, name, scale, kind, active, left, dy = 0, p
       <circle r="15" className="atlas-point-hit" />
       <circle r="10.5" className="atlas-pin-ring" />
       <g className="atlas-pin-symbol">{shape}</g>
-      {label && <text x={placement?.x ?? (left ? -16 : 16)} y={placement?.y ?? (6 + dy)}
-        textAnchor={placement?.anchor ?? (left ? 'end' : 'start')}>{label}</text>}
+      {label && placement && <text x={placement.x} y={placement.y} textAnchor={placement.anchor}>{label}</text>}
     </g>
   </g>
 }
@@ -110,10 +117,30 @@ function PointMark({ position, label, name, scale, kind, active, left, dy = 0, p
 const metroStops = cityMetro.flatMap(({ color, stations }) => stations.map(([name, location]) => ({
   id: 'metro-' + name, caption: name, position: capital(location), color,
 })))
-const cityGuides = capitalReferences.map(({ name, position }) => ({ id: 'guide-' + name, caption: name, position: capital(position) }))
+const cityGuides = capitalReferences.map(({ name, position, water }) => ({ id: 'guide-' + name, caption: name, position: capital(position), water }))
+const regionalGuides = regionalReference.map(({ name, position, minZoom, water }) => ({ id: 'guide-' + name, caption: name, position: regional(position), minZoom, water }))
+const campaignPins = places.map((place) => ({ id: place.id, caption: place.name, left: place.labelLeft, position: regional([place.lon, place.lat]) }))
+const closeApproachPins = new Set(['istra', 'kryukovo', 'serpukhov'])
 
-function CityMapLayer({ view, sites, selected, station, sheet, detailed, metro, onSelect }: {
-  view: AtlasView; sites: typeof citySites; selected?: string; station?: string; sheet: boolean; detailed: boolean; metro: boolean;
+function GeographicBase({ mode, zoom }: { mode: Mode; zoom: number }) {
+  const { extent } = atlasGeography[mode]
+  return <g className="atlas-geography" aria-hidden="true">
+    <image href={asset('media/atlas-' + mode + '-overview.webp')} {...extent} preserveAspectRatio="none" />
+    {zoom >= 1.6 && <image href={asset('media/atlas-' + mode + '-detail.webp')} {...extent} preserveAspectRatio="none" />}
+  </g>
+}
+
+function MapReferences({ view, guides, labels }: { view: AtlasView; guides: LabelEntry[]; labels: Map<string, PinLabel> }) {
+  return <g aria-hidden="true" className="atlas-references">{guides.map(({ id, caption, position, water }) => {
+    const label = labels.get(id)
+    return label && <g className={water ? 'atlas-reference is-water' : 'atlas-reference'} key={id} transform={'translate(' + position.join(' ') + ') scale(' + view.scale + ')'}>
+      {!water && <circle r="2" />}<text x={label.x} y={label.y} textAnchor={label.anchor}>{caption}</text>
+    </g>
+  })}</g>
+}
+
+function CityMapLayer({ view, sites, selected, station, metro, onSelect }: {
+  view: AtlasView; sites: typeof citySites; selected?: string; station?: string; metro: boolean;
   onSelect: (detail: Detail, trigger: SVGElement) => void;
 }) {
   const { bounds, scale, zoom } = view
@@ -123,28 +150,12 @@ function CityMapLayer({ view, sites, selected, station, sheet, detailed, metro, 
     .sort((a, b) => priority(b.id) - priority(a.id))
   const stops = metro ? metroStops.filter(({ position }) => within(position, bounds)) : []
   const guides = cityGuides.filter(({ position }) => within(position, bounds))
-  const labels = cityLabels(entries, metro ? (zoom >= 1.45 ? stops : []) : guides, view)
+  const labels = mapLabels(entries, metro ? (zoom >= 1.45 ? stops : []) : guides, view)
   return <>
-    {sheet && <>
-      <image className="atlas-city-sheet" href={asset(moscowPlan.preview)} {...moscowPlan.extent} preserveAspectRatio="none" aria-hidden="true" />
-      {detailed && <image className="atlas-city-sheet" href={asset(moscowPlan.file)} {...moscowPlan.extent} preserveAspectRatio="none" aria-hidden="true" />}
-    </>}
-    {!sheet && <g aria-hidden="true" className="atlas-water">
-      {cityWater.map(({ name, path }) => <path key={name + path} className={name} d={path} />)}
-    </g>}
-    <g aria-hidden="true" className="atlas-river-label atlas-city-river">
-      <text x="294" y="423" transform="rotate(-36 294 423)">Москва-река</text>
-      <text x="667" y="238" transform="rotate(-52 667 238)">Яуза</text>
-    </g>
     {metro && <g className="atlas-metro-lines" aria-hidden="true">
       {cityMetro.map(({ color, stations }) => <path key={color} d={trace(stations.map(([, position]) => position), capital)} stroke={color} />)}
     </g>}
-    {!metro && guides.map(({ id, caption, position }) => {
-      const label = labels.get(id)
-      return label && <g className="atlas-city-guide" key={id} transform={'translate(' + position.join(' ') + ') scale(' + scale + ')'} aria-hidden="true">
-        <circle r="2" /><text x={label.x} y={label.y} textAnchor={label.anchor}>{caption}</text>
-      </g>
-    })}
+    {!metro && <MapReferences view={view} guides={guides} labels={labels} />}
     {stops.map(({ id, caption, position, color }) => {
       const label = labels.get(id)
       return <g key={id} className="atlas-metro-stop" transform={'translate(' + position.join(' ') + ') scale(' + scale + ')'}
@@ -162,6 +173,23 @@ function CityMapLayer({ view, sites, selected, station, sheet, detailed, metro, 
   </>
 }
 
+function RegionMapPlaces({ view, selected, onSelect }: {
+  view: AtlasView; selected?: string; onSelect: (detail: Detail, trigger: SVGElement) => void;
+}) {
+  const priority = (id: string) => id === selected ? 2 : id === 'moscow' ? 1 : 0
+  const crowded = view.scale > 1.32 && view.zoom < 1.5
+  const pins = campaignPins.filter(({ id, position }) => within(position, view.bounds) && (!crowded || id === selected || !closeApproachPins.has(id)))
+    .sort((a, b) => priority(b.id) - priority(a.id))
+  const guides = regionalGuides.filter(({ position, minZoom }) => view.zoom >= minZoom && within(position, view.bounds))
+  const labels = mapLabels(pins, guides, view)
+  return <>
+    <MapReferences view={view} guides={guides} labels={labels} />
+    {[...pins].reverse().map(({ id, caption, position }) => <PointMark key={id} name={caption} label={caption}
+      position={position} scale={view.scale} placement={labels.get(id)} kind={id === 'moscow' ? 'capital' : 'town'}
+      active={id === selected} onSelect={(target) => onSelect({ kind: 'place', id }, target)} />)}
+  </>
+}
+
 function normalizePlace(value: string) {
   return value.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim()
 }
@@ -170,7 +198,6 @@ export default function MoscowAtlas({ sceneId, onScene, onEvent }: { sceneId: Sc
   const [mode, setMode] = useState<Mode>(() => new URLSearchParams(location.search).get('map') === 'moscow' ? 'city' : 'region')
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
-  const [sheet, setSheet] = useState(true)
   const [metro, setMetro] = useState(false)
   const [detail, setDetail] = useState<Detail | null>(null)
   const [photo, setPhoto] = useState<Exhibit | null>(null)
@@ -184,6 +211,7 @@ export default function MoscowAtlas({ sceneId, onScene, onEvent }: { sceneId: Sc
   const direction = detail?.kind === 'direction' && layers.directions ? scene.directions.find((item) => item.id === detail.id) : undefined
   const frontSelected = detail?.kind === 'front' && layers.front
   const station = mode === 'city' && metro && detail?.kind === 'metro' ? detail.id : undefined
+  const detailTitle = city?.name ?? place?.name ?? direction?.title ?? station ?? (frontSelected ? 'Линия фронта' : '')
   const queryParts = normalizePlace(query).split(/\s+/)
   const visibleCities = citySites.filter((item) => (filter === 'all' || item.category === filter) &&
     queryParts.every((part) => normalizePlace(item.name + ' ' + item.mapName + ' ' + item.location).includes(part)))
@@ -201,12 +229,11 @@ export default function MoscowAtlas({ sceneId, onScene, onEvent }: { sceneId: Sc
   function show(next: Detail, source: Trigger) {
     trigger.current = source
     setDetail(next)
-    if (window.matchMedia('(max-width: 850px)').matches || source.closest('.atlas-index, .atlas-city-index')) {
-      requestAnimationFrame(() => panel.current?.scrollIntoView({
-        block: 'nearest',
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      }))
-    }
+    if (source.closest('.atlas-index, .atlas-city-index')) requestAnimationFrame(scrollToDetail)
+  }
+
+  function scrollToDetail() {
+    panel.current?.scrollIntoView({ block: 'nearest' })
   }
 
   function closeDetail() {
@@ -226,15 +253,16 @@ export default function MoscowAtlas({ sceneId, onScene, onEvent }: { sceneId: Sc
     </figure>)}</div>
   }
 
-  return <div className={mode === 'city' ? 'atlas atlas-city' : 'atlas'}>
+  return <div className={'atlas atlas-' + mode}>
     <div className="atlas-modes" role="group" aria-label="Вид исторической карты">
       <button id="atlas-mode-region" aria-pressed={mode === 'region'} onClick={() => switchMode('region')}>Подступы к Москве</button>
       <button id="atlas-mode-city" aria-pressed={mode === 'city'} onClick={() => switchMode('city')}>Москва крупным планом</button>
     </div>
     <div className="atlas-toolbar">
       <div className="choices" role="group" aria-label={mode === 'region' ? 'Периоды битвы на карте' : 'Категории мест в Москве'}>
-        {mode === 'region' ? frontScenes.map((item) => <button key={item.id} aria-pressed={scene.id === item.id} onClick={() => { onScene(item.id); setDetail(null) }}>
-          <span>{item.label}</span><small>{item.date}</small>
+        {mode === 'region' ? frontScenes.map((item) => <button key={item.id} aria-pressed={scene.id === item.id} aria-label={item.label + ' ' + item.date}
+          onClick={() => { onScene(item.id); setDetail(null) }}>
+          <span className="atlas-phase-full">{item.label}</span><span className="atlas-phase-short">{shortPhaseNames[item.id]}</span><small>{item.date}</small>
         </button>) : cityFilters.map(([id, name]) => <button key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); setDetail(null) }}>{name}</button>)}
       </div>
     </div>
@@ -252,7 +280,6 @@ export default function MoscowAtlas({ sceneId, onScene, onEvent }: { sceneId: Sc
           placeholder="Название, адрес" aria-controls="atlas-city-index" />
       </label>
       <div className="atlas-city-layers" role="group" aria-label="Слои плана Москвы">
-        <label><input type="checkbox" checked={sheet} onChange={(event) => setSheet(event.target.checked)} /><span>План 1941</span></label>
         <label><input type="checkbox" checked={metro} onChange={(event) => {
           setMetro(event.target.checked)
           if (detail?.kind === 'metro') setDetail(null)
@@ -260,51 +287,48 @@ export default function MoscowAtlas({ sceneId, onScene, onEvent }: { sceneId: Sc
         <button className="text-button" type="button" aria-label="Приблизить центр" onClick={() => {
           setMapFocus({ position: capital([37.624,55.757]), zoom: 2.45 })
         }}><Icon name="plus" size={15} />Центр</button>
+        <LinkOut source={moscowPlan.source}>План 1941</LinkOut>
       </div>
     </div>}
 
     <div className="atlas-layout">
       <div className="atlas-canvas">
-        <AtlasViewport key={mode} city={mode === 'city'} focus={mapFocus} label={mode === 'city' ? 'Карта Москвы. Предприятия, укрытия и защитные сооружения' : 'Карта боёв на подступах к Москве'}>
+        <AtlasViewport key={mode} mode={mode} focus={mapFocus} label={mode === 'city' ? 'Карта Москвы. Предприятия, укрытия и защитные сооружения' : 'Карта боёв на подступах к Москве'}>
           {(view) => <>
             <defs>
-              <pattern id="atlas-grid" width="72" height="72" patternUnits="userSpaceOnUse"><path d="M72 0H0V72" /></pattern>
-              <marker id="atlas-tip-german" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" /></marker>
-              <marker id="atlas-tip-soviet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" /></marker>
+              {mode === 'region' && <marker id={'atlas-tip-' + scene.side} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse"
+                markerWidth={16 * view.scale} markerHeight={16 * view.scale} orient="auto"><path d="M0 0 10 5 0 10 2.5 5Z" /></marker>}
             </defs>
-            <rect x="-200" y="-180" width="1260" height="930" fill="url(#atlas-grid)" />
+            <GeographicBase mode={mode} zoom={view.zoom} />
             {mode === 'region' ? <>
-              <g aria-hidden="true" className="atlas-water">{regionWater.map((path) => <path key={path} d={path} />)}</g>
               {layers.rail && <g aria-hidden="true" className="atlas-railways">{railways.map((path) => <path key={path} d={path} />)}</g>}
-              {regionalReference.map(({ name, position }) => <g key={name} transform={'translate(' + regional(position).join(' ') + ')'} aria-hidden="true">
-                <g transform={'scale(' + view.scale + ')'} className="atlas-reference"><circle r="2.6" /><text x="8" y={name === 'Кашира' ? 21 : -6}>{name}</text></g>
-              </g>)}
               {layers.front && <g className={'atlas-front' + (frontSelected ? ' is-selected' : '')} data-map-hit="" tabIndex={0} role="button"
                 aria-label={'Линия фронта. ' + scene.date} aria-pressed={frontSelected} onClick={(event) => show({ kind: 'front' }, event.currentTarget)}
                 onKeyDown={(event) => activate(event, (target) => show({ kind: 'front' }, target))}>
-                <path className="atlas-route-hit" d={trace(scene.line, regional)} />
-                <path className="atlas-front-line" d={trace(scene.line, regional)} />
+                <path className="atlas-route-hit" d={campaignLines[scene.id].front} />
+                <path className="atlas-front-line" d={campaignLines[scene.id].front} />
               </g>}
               {layers.directions && scene.directions.map((item) => <g className={'atlas-direction ' + scene.side + (direction?.id === item.id ? ' is-selected' : '')}
                 data-map-hit="" role="button" tabIndex={0} key={item.id} aria-label={'Направление: ' + item.title} aria-pressed={direction?.id === item.id}
                 onClick={(event) => show({ kind: 'direction', id: item.id }, event.currentTarget)}
                 onKeyDown={(event) => activate(event, (target) => show({ kind: 'direction', id: item.id }, target))}>
-                <path className="atlas-route-hit" d={trace(item.points, regional)} />
-                <path className="atlas-arrow" d={trace(item.points, regional)} markerEnd={'url(#atlas-tip-' + scene.side + ')'} />
+                <path className="atlas-route-hit" d={campaignLines[scene.id].directions[item.id]} />
+                <path className="atlas-arrow-casing" d={campaignLines[scene.id].directions[item.id]} />
+                <path className="atlas-arrow" d={campaignLines[scene.id].directions[item.id]} markerEnd={'url(#atlas-tip-' + scene.side + ')'} />
               </g>)}
-              {places.map((item) => <PointMark key={item.id} name={item.name} label={item.name} position={regional([item.lon, item.lat])}
-                scale={view.scale} kind={item.id === 'moscow' ? 'capital' : 'town'} active={item.id === place?.id}
-                left={item.labelLeft || item.id === 'istra' || item.id === 'kryukovo'} dy={item.id === 'istra' ? 14 : item.id === 'naro' ? 12 : item.id === 'kryukovo' ? -15 : item.id === 'klin' ? -13 : 0}
-                onSelect={(target) => show({ kind: 'place', id: item.id }, target)} />)}
-            </> : <CityMapLayer view={view} sites={visibleCities} selected={city?.id} station={station}
-              sheet={sheet} detailed={view.zoom >= 1.55} metro={metro} onSelect={show} />}
+              <RegionMapPlaces view={view} selected={place?.id} onSelect={show} />
+            </> : <CityMapLayer view={view} sites={visibleCities} selected={city?.id} station={station} metro={metro} onSelect={show} />}
           </>}
         </AtlasViewport>
+        {detailTitle && <button className="atlas-detail-jump" onClick={scrollToDetail}><span>{detailTitle}</span>Читать <Icon name="chevron" size={15} /></button>}
         <div className="atlas-controls">
           {mode === 'region' ? <>
             <label><input type="checkbox" checked={layers.front} onChange={(event) => setLayers({ ...layers, front: event.target.checked })} /><span className="legend-line" />Линия фронта</label>
             <label><input type="checkbox" checked={layers.directions} onChange={(event) => setLayers({ ...layers, directions: event.target.checked })} /><span className={'legend-arrow ' + scene.side} />{scene.side === 'german' ? 'Удары немецких войск' : 'Удары советских войск'}</label>
             <label><input type="checkbox" checked={layers.rail} onChange={(event) => setLayers({ ...layers, rail: event.target.checked })} /><span className="legend-rail" />Железные дороги</label>
+            <button type="button" className="text-button" onClick={() => setMapFocus({ position: regional([36.7,55.8]), zoom: 2.45 })}>
+              <Icon name="plus" size={15} />Ближние подступы
+            </button>
           </> : Object.entries(cityCategories).map(([id, name]) => <span key={id} className="atlas-legend"><i className={'legend-symbol ' + id} />{name}</span>)}
         </div>
         <p id="atlas-instructions" className="atlas-instructions">Перетаскивай карту. Используй кнопки + и −, жест двумя пальцами или Ctrl + колесо. С клавиатуры карту двигают стрелки.</p>
@@ -341,8 +365,7 @@ export default function MoscowAtlas({ sceneId, onScene, onEvent }: { sceneId: Sc
               : <a className="source-link atlas-action" href="#timeline" onClick={() => onEvent(place.related)}>Показать дату в хронологии <Icon name="up" size={14} /></a>}
           </> : mode === 'city' ? <>
             <h3>Москва в тылу</h3>
-            <p>Выбери место на плане или в списке. В карточках есть фотографии, адреса и источники.</p>
-            <LinkOut source={moscowPlan.source} />
+            <p>Нажми на метку, чтобы открыть фотографию и историю места. Включи слой метро, чтобы увидеть станции, действовавшие в 1941 году.</p>
           </> : <>
             <h3>{direction?.title ?? (frontSelected ? 'Линия фронта' : scene.title)}</h3>
             {frontSelected && <p className="atlas-location">{scene.date}</p>}
@@ -363,13 +386,15 @@ export default function MoscowAtlas({ sceneId, onScene, onEvent }: { sceneId: Sc
         }}><i className={'legend-symbol ' + item.category} aria-hidden="true" /><span>{item.name}</span><Icon name="chevron" size={14} /></button>
       </li>)}</ul>}
     </div> : <div className="atlas-index" role="group" aria-label="Объекты на карте боёв">
-        {places.map((item) => <button key={item.id} aria-pressed={place?.id === item.id}
-          onClick={(event) => show({ kind: 'place', id: item.id }, event.currentTarget)}>{item.name}</button>)}
+        {places.map((item) => <button key={item.id} aria-pressed={place?.id === item.id} onClick={(event) => {
+          setMapFocus({ position: regional([item.lon, item.lat]) })
+          show({ kind: 'place', id: item.id }, event.currentTarget)
+        }}>{item.name}</button>)}
         {layers.directions && scene.directions.map((item) => <button key={item.id} className={'atlas-index-route ' + scene.side} aria-pressed={direction?.id === item.id}
           onClick={(event) => show({ kind: 'direction', id: item.id }, event.currentTarget)}>{item.title}</button>)}
     </div>}
-    <p className="map-note">{mode === 'region' ? <>Фронт и направления ударов нанесены по историческим схемам. Серый пунктир показывает основные железнодорожные направления, сплошные линии — реки. Все линии обобщены. Гидрография <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>.</>
-      : <>В основе — <LinkOut source={moscowPlan.source}>немецкий план Москвы 1941 года</LinkOut> с <LinkOut source={moscowPlan.georeference}>географической привязкой</LinkOut>. Схема метро соединяет станции, а водные линии современной схемы взяты из <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</>}</p>
+    <p className="map-note">{mode === 'region' ? 'Линии фронта, направления ударов и железнодорожные коридоры показаны схематически. ' : 'Исторические места и схема метро 1941 года нанесены на современную основу. '}
+      Географическая основа © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>, данные <a href="https://docs.protomaps.com/basemaps/downloads" target="_blank" rel="noreferrer">Protomaps</a>.</p>
     {photo && <ArchiveViewer item={photo} onClose={() => setPhoto(null)} />}
   </div>
 }

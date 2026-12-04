@@ -133,7 +133,9 @@ export const citySites: CitySite[] = [
   },
 ]
 
-export const capitalReferences: { name: string; position: Coordinates }[] = [
+export const capitalReferences: { name: string; position: Coordinates; water?: boolean }[] = [
+  { name: 'Москва-река', position: [37.55906,55.73307], water: true },
+  { name: 'Яуза', position: [37.68904,55.76777], water: true },
   { name: 'Кремль', position: [37.6166,55.751] },
   { name: 'Киевский вокзал', position: [37.565,55.7425] },
   { name: 'Каланчёвская площадь', position: [37.6544,55.7751] },
@@ -148,11 +150,6 @@ export const capitalReferences: { name: string; position: Coordinates }[] = [
 
 export const moscowPlan = {
   source: { title: 'Архивный план Москвы 1941 года', url: 'https://commons.wikimedia.org/wiki/File:1941_German_military_map_-_Mil.-Geo.-Plan_von_Moskau_I_(Gesamtes_Stadtgebiet).jpg' },
-  georeference: { title: 'Геопривязка Wikimaps Warper', url: 'https://warper.wmflabs.org/maps/4029' },
-  preview: 'media/moscow-plan-1941-preview.webp',
-  file: 'media/moscow-plan-1941.webp',
-  // Geographic crop of the rectified sheet in the atlas projection.
-  extent: { x: -30, y: -65, width: 816, height: 690 },
 }
 
 export const metroHistory = {
