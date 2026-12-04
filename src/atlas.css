@@ -23,7 +23,7 @@
 .atlas-toolbar .choices { gap: 8px; }
 .atlas-toolbar .choices button { min-height: 45px; }
 .atlas-toolbar .choices button > * { display: block; }
-.atlas-toolbar small { color: #efe1ca; font: 400 var(--caption-type)/1.4 var(--mono); margin-top: 4px; }
+.atlas-toolbar small { color: #efe1ca; font: 400 var(--caption-type)/1.4 var(--body); margin-top: 4px; }
 .atlas-layout {
   display: grid;
   grid-template-columns: minmax(0, 2.25fr) minmax(250px, 1fr);
@@ -158,9 +158,9 @@
 .atlas-stage { background: var(--atlas-land); }
 #atlas-grid path { stroke: #7063472e; }
 .atlas-water path { stroke: #416f71; opacity: .53; }
-.atlas-river-label { fill: #31555a; font-family: var(--mono); paint-order: stroke; stroke: var(--atlas-land); stroke-width: 3px; }
+.atlas-river-label { fill: #31555a; font-family: var(--body); paint-order: stroke; stroke: var(--atlas-land); stroke-width: 3px; }
 .atlas-reference circle { fill: #837355; }
-.atlas-reference text { fill: #5b5141; font: 400 12px var(--mono); paint-order: stroke; stroke: var(--atlas-land); stroke-width: 2.5px; }
+.atlas-reference text { fill: #5b5141; font: 400 12px var(--body); paint-order: stroke; stroke: var(--atlas-land); stroke-width: 2.5px; }
 .atlas-railways path { fill: none; stroke: #746956; stroke-width: 1.4px; stroke-dasharray: 6 3; vector-effect: non-scaling-stroke; opacity: .8; }
 .atlas-pin, .atlas-pin.town { color: #382e23; }
 .atlas-pin.capital { color: #78382b; }
@@ -171,7 +171,7 @@
 .atlas-front-line { stroke-width: 2.4px; stroke-dasharray: 8 4 2 4; }
 .atlas-arrow { stroke-width: 3.4px; }
 .atlas-compass { color: #3a3023; background: #e8dfcbd9; border: 1px solid #62564173; padding: 6px 8px; }
-.atlas-scale { position: absolute; inset: auto 0 11px 12px; color: #3e3528; font: 400 .75rem/1.1 var(--mono); pointer-events: none; }
+.atlas-scale { position: absolute; inset: auto 0 11px 12px; color: #3e3528; font: 400 .75rem/1.1 var(--body); pointer-events: none; }
 .atlas-scale i { display: block; position: relative; height: 6px; min-width: 1px; border: 1px solid #5b4a32; border-top: 0; margin-top: 2px; }
 .atlas-scale span { padding: 2px 3px; background: #e8dfcbce; }
 .atlas-zoom .icon-button { background: #eee5ce; color: var(--ink); border-color: #786b56; }

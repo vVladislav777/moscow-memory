@@ -27,13 +27,13 @@ export const soundCredit = 'В начале выставки звучит орк
 
 export const chapters = [
   { id: 'top', name: 'Вступление', scene: 'intro' },
-  { id: 'newsreel', name: 'Парад 7 ноября', scene: 'intro' },
   { id: 'chronicle', name: 'От обороны к наступлению', scene: 'defense' },
   { id: 'timeline', name: 'Хронология', scene: 'defense' },
   { id: 'map', name: 'Карта обороны', scene: 'map' },
   { id: 'youth', name: 'Тебе 17 лет', scene: 'youth' },
   { id: 'city', name: 'Город в тылу', scene: 'factory' },
   { id: 'faces', name: 'Лица истории', scene: 'silence' },
+  { id: 'newsreel', name: 'Кинохроника', scene: 'silence' },
   { id: 'archive', name: 'Цифровой архив', scene: 'archive' },
   { id: 'compare', name: 'Тогда и сейчас', scene: 'silence' },
   { id: 'quiz', name: 'Проверка знаний', scene: 'silence' },

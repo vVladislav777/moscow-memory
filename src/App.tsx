@@ -14,7 +14,7 @@ import type { Media } from './data/media'
 import { sources } from './data/sources'
 
 const navigation = [
-  ['timeline', 'Хронология'], ['map', 'Карта'], ['youth', 'Тебе 17 лет'], ['archive', 'Архив'],
+  ['timeline', 'Хронология'], ['map', 'Карта'], ['youth', 'Тебе 17 лет'], ['newsreel', 'Кинохроника'], ['archive', 'Архив'],
 ]
 
 function Hero({ audio }: { audio: ReturnType<typeof useMuseumSound> }) {
@@ -40,18 +40,18 @@ function Hero({ audio }: { audio: ReturnType<typeof useMuseumSound> }) {
         <p className="hero-lede">Битва за Москву и жизнь военной столицы.<br />К 85-летию контрнаступления.</p>
         <div className="hero-actions">
           {audio.settings.choice === null ? <>
-            <a className="button primary" href="#newsreel" onClick={audio.disable}>Начать путешествие <Icon name="down" /></a>
+            <a className="button primary" href="#chronicle" onClick={audio.disable}>Начать путешествие <Icon name="down" /></a>
             <button type="button" className="hero-sound" onClick={() => {
               audio.enable()
               requestAnimationFrame(() => start.current?.focus({ preventScroll: true }))
             }}><Icon name="sound" /> Включить звук</button>
-          </> : <a className="button primary" href="#newsreel" ref={start} onClick={
+          </> : <a className="button primary" href="#chronicle" ref={start} onClick={
             audio.settings.choice === 'sound' && audio.status === 'off' ? audio.enable : undefined
           }>Начать путешествие <Icon name="down" /></a>}
         </div>
       </motion.div>
       <div className="hero-foot">
-        <a className="hero-scroll" href="#newsreel" aria-label="Перейти к хронике"><Icon name="down" size={17} /> <span>К кинохронике</span></a>
+        <a className="hero-scroll" href="#chronicle" aria-label="Перейти к хронике"><Icon name="down" size={17} /> <span>К хронике</span></a>
         <div className="hero-catalog">
           <span className="hero-catalog-date"><span className="red-line" />Москва, 10 ноября 1941</span>
           <Credit item="street" />
@@ -105,11 +105,11 @@ export function App() {
     <ChapterRail current={chapter} />
     <main id="main">
       <Hero audio={audio} />
-      <Newsreel />
       <Campaign onChronicleScene={setChronicleScene} onTimelineScene={setTimelineScene} />
       <Youth />
       <City onScene={setCityScene} />
       <Faces />
+      <Newsreel />
       <Archive />
       <Compare />
       <Quiz />

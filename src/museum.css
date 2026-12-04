@@ -47,8 +47,8 @@
 .chronicle-inner { position: relative; display: grid; align-content: center; gap: var(--space-2); padding-block: var(--space-4) var(--space-6); }
 .chronicle-static { display: none; }
 .chronicle-copy { width: min(560px, 67vw); }
-.chronicle-date { color: #f0dfc0; font: 400 clamp(1.75rem, 5vw, 4.5rem)/1.05 var(--mono); letter-spacing: -.08em; }
-.chronicle-date small { display: inline-block; margin-left: var(--space-2); color: #e7aa94; font: 400 .42em/1.1 var(--mono); letter-spacing: 0; }
+.chronicle-date { color: #f0dfc0; font: 400 clamp(1.75rem, 5vw, 4.5rem)/1.05 var(--body); letter-spacing: -.08em; }
+.chronicle-date small { display: inline-block; margin-left: var(--space-2); color: #e7aa94; font: 400 .42em/1.1 var(--body); letter-spacing: 0; }
 .chronicle-copy h2 { font-size: var(--chapter-type); margin-block: var(--space-2); }
 .chronicle-copy > p:not(.chronicle-date) { max-width: 46ch; font: 400 var(--body-type)/1.6 var(--body); text-wrap: pretty; }
 .chronicle-sources { display: flex; gap: 10px 24px; flex-wrap: wrap; margin-top: 16px; }
@@ -77,7 +77,7 @@
 .youth-record { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); align-items: start; gap: var(--grid-gap); }
 .record-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--photo-mat); }
 .record-photo.portrait img { aspect-ratio: 4 / 5; }
-.record-photo figcaption { display: grid; gap: 5px; font: 400 var(--caption-type)/1.5 var(--mono); color: var(--paper-muted); }
+.record-photo figcaption { display: grid; gap: 5px; font: 400 var(--caption-type)/1.5 var(--body); color: var(--paper-muted); }
 .record-copy .overline { margin-block: 2px 10px; }
 .record-copy h3 { font-size: clamp(2.0625rem, 4vw, 2.95rem); line-height: 1.02; text-wrap: pretty; }
 .record-name { font: 620 1.0625rem/1.4 var(--ui); margin: 10px 0 16px; }

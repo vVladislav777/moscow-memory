@@ -1,63 +1,53 @@
-import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useRef, useState } from 'react'
+import type { MouseEvent } from 'react'
 import { paradeExcerpt } from './data/media'
-import { asset, Icon, LinkOut } from './ui'
+import { asset, Credit, Icon, LinkOut } from './ui'
 
 export function Newsreel() {
-  const section = useRef<HTMLElement>(null)
-  const video = useRef<HTMLVideoElement>(null)
-  const reduced = useReducedMotion()
-  const [visible, setVisible] = useState(false)
-  const [seen, setSeen] = useState(false)
-  const [choice, setChoice] = useState<boolean | null>(null)
-  const [playing, setPlaying] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const player = useRef<HTMLVideoElement>(null)
+  const [started, setStarted] = useState(false)
+  const [unavailable, setUnavailable] = useState(false)
 
-  useEffect(() => {
-    const element = section.current
-    if (!element) return
-    const observer = new IntersectionObserver(([entry]) => {
-      const inFrame = entry.intersectionRatio >= .22
-      setVisible(inFrame)
-      if (inFrame) setSeen(true)
-    }, { threshold: .22 })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
+  async function play(event: MouseEvent<HTMLButtonElement>) {
+    const clip = player.current
+    if (!clip) return
+    const button = event.currentTarget
+    try {
+      await clip.play()
+      const moveFocus = document.activeElement === button
+      setStarted(true)
+      if (moveFocus) requestAnimationFrame(() => clip.focus({ preventScroll: true }))
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setUnavailable(true)
+    }
+  }
 
-  const shouldPlay = visible && (choice ?? !reduced)
-  useEffect(() => {
-    const clip = video.current
-    if (!clip || failed) return
-    if (shouldPlay) void clip.play().catch(() => undefined)
-    else clip.pause()
-  }, [failed, shouldPlay])
-
-  return <section className="newsreel dark" id="newsreel" tabIndex={-1} ref={section} aria-labelledby="newsreel-title">
-    <div className="newsreel-stage">
-      <video ref={video} className="newsreel-video" muted playsInline loop preload="none"
-        src={seen && (!reduced || choice !== null) ? asset(paradeExcerpt.file) : undefined}
-        poster={asset('media/parade-poster.webp')}
-        aria-label="Колонны войск проходят по Красной площади, архивный фрагмент без звука"
-        onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        onError={() => { setFailed(true); setPlaying(false) }} />
-    </div>
-    <div className="wrap newsreel-copy">
-      <div>
-        <p className="eyebrow"><span className="red-line" />Архивная съёмка · 7 ноября 1941</p>
-        <h2 id="newsreel-title">На Красной площади</h2>
-        <p>По площади проходят колонны Красной армии. Парад сняли операторы Центральной студии кинохроники.</p>
-        {!failed && <button className="button outline" type="button" onClick={() => {
-          setChoice(!playing)
-          const clip = video.current
-          if (!clip) return
-          if (playing) clip.pause()
-          else if (clip.getAttribute('src')) void clip.play().catch(() => undefined)
-        }}><Icon name={playing ? 'pause' : 'play'} />{playing ? 'Пауза' : 'Смотреть фрагмент'}</button>}
-        <a className="source-link newsreel-archive" href="#archive">В цифровой архив <Icon name="down" size={15} /></a>
-      </div>
-      <LinkOut className="credit" source={paradeExcerpt.source} />
+  return <section className="section newsreel dark" id="newsreel" tabIndex={-1} aria-labelledby="newsreel-title">
+    <div className="wrap newsreel-layout">
+      <header className="newsreel-copy">
+        <p className="eyebrow"><span className="red-line" />Кинохроника · 7 ноября 1941</p>
+        <h2 id="newsreel-title">Парад на Красной площади</h2>
+        <p>Колонны Красной армии проходят по Красной площади. Съёмка Центральной студии кинохроники.</p>
+      </header>
+      <figure className="newsreel-film">
+        <div className="newsreel-frame">
+          <video ref={player} className="newsreel-video" controls={started} playsInline preload="none"
+            src={asset(paradeExcerpt.file)}
+            poster={asset('media/parade-square.webp')}
+            aria-label={paradeExcerpt.title}
+            aria-describedby="newsreel-caption"
+            tabIndex={started ? 0 : -1}
+            onError={() => setUnavailable(true)} />
+          {!started && !unavailable && <button className="button newsreel-play" type="button" onClick={play}>
+            <Icon name="play" /> Смотреть фрагмент
+          </button>}
+        </div>
+        {unavailable && <p className="newsreel-error" role="status">Видео не загрузилось. <LinkOut source={paradeExcerpt.source}>Смотреть запись в архиве</LinkOut></p>}
+        <figcaption className="newsreel-caption" id="newsreel-caption">
+          <span>Фрагмент без звука · <LinkOut className="credit" source={paradeExcerpt.source} /></span>
+          <span>Фото на обложке · <Credit item="parade-square" /></span>
+        </figcaption>
+      </figure>
     </div>
   </section>
 }
-
