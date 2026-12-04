@@ -1,9 +1,9 @@
 import { createContext, useEffect, useId, useRef, useState } from 'react'
 import { AudioManager, readSoundSettings, saveSoundSettings } from './AudioManager'
 import type { SoundSettings, SoundStatus } from './AudioManager'
-import { chapters, soundCredit, soundscapes } from './data/sound'
+import { chapters, soundscapes, themeSong } from './data/sound'
 import type { Chapter, SoundScene } from './data/sound'
-import { Icon } from './ui'
+import { Icon, LinkOut } from './ui'
 
 export function useCurrentChapter() {
   const [chapter, setChapter] = useState<Chapter>(chapters[0])
@@ -38,6 +38,7 @@ export function useCurrentChapter() {
 
 export function useMuseumSound(scene: SoundScene) {
   const [settings, setSettings] = useState(readSoundSettings)
+  const [enabled, setEnabled] = useState(false)
   const [status, setStatus] = useState<SoundStatus>('off')
   const [ducked, setDucked] = useState(false)
   const manager = useRef<AudioManager | null>(null)
@@ -61,16 +62,16 @@ export function useMuseumSound(scene: SoundScene) {
   }
 
   function enable() {
-    update({ choice: 'sound' })
+    setEnabled(true)
     void manager.current?.enable(scene)
   }
 
   function disable() {
-    update({ choice: 'silent' })
+    setEnabled(false)
     manager.current?.disable()
   }
 
-  return { settings, status, scene, ducked, update, enable, disable }
+  return { enabled, settings, status, scene, ducked, update, enable, disable }
 }
 
 type MuseumSound = ReturnType<typeof useMuseumSound>
@@ -82,13 +83,13 @@ export function SoundControl({ audio }: { audio: MuseumSound }) {
   const [open, setOpen] = useState(false)
   const group = useRef<HTMLDivElement>(null)
   const options = useRef<HTMLButtonElement>(null)
-  const engaged = audio.status === 'playing' || audio.status === 'loading' || audio.status === 'paused'
+  const engaged = audio.enabled
   const stateText: Record<SoundStatus, string> = {
     off: 'Звук выключен',
     loading: 'Звук загружается…',
     playing: audio.ducked ? 'Фон приглушён для кинохроники' : soundscapes[audio.scene].title,
     paused: 'Звук приостановлен',
-    unavailable: 'Браузер не смог запустить звук',
+    unavailable: 'Звуковые эффекты недоступны',
   }
 
   useEffect(() => {
@@ -114,9 +115,51 @@ export function SoundControl({ audio }: { audio: MuseumSound }) {
       </label>
       <label className="sound-check"><input type="checkbox" checked={audio.settings.music} onChange={(event) => audio.update({ music: event.target.checked })} />Музыка</label>
       <label className="sound-check"><input type="checkbox" checked={audio.settings.effects} onChange={(event) => audio.update({ effects: event.target.checked })} />Звуковые эффекты</label>
-      <small>{soundCredit}</small>
+      <small>{themeSong.title} · {themeSong.artist}</small>
     </div>
   </div>
+}
+
+const playbackOrigin = new URL(themeSong.embed).origin
+
+export function SongPlayer({ audio }: { audio: MuseumSound }) {
+  const iframe = useRef<HTMLIFrameElement>(null)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    function receive(event: MessageEvent) {
+      if (event.origin !== playbackOrigin || event.source !== iframe.current?.contentWindow || typeof event.data !== 'string') return
+      try {
+        if (JSON.parse(event.data)?.type === 'player:ready') setReady(true)
+      } catch {
+        // Ignore messages that do not use the player's JSON protocol.
+      }
+    }
+    window.addEventListener('message', receive)
+    return () => window.removeEventListener('message', receive)
+  }, [])
+
+  useEffect(() => {
+    if (!ready) return
+    const volume = audio.settings.volume * .6 * (audio.ducked ? .15 : 1)
+    iframe.current?.contentWindow?.postMessage(JSON.stringify({ type: 'player:setVolume', data: { volume } }), playbackOrigin)
+  }, [ready, audio.settings.volume, audio.ducked])
+
+  function close() {
+    audio.disable()
+    document.querySelector<HTMLButtonElement>('.site-header .sound-toggle')?.focus({ preventScroll: true })
+  }
+
+  return <aside className="song-player dark" aria-label="Музыка выставки" onKeyDown={(event) => {
+    if (event.key === 'Escape') close()
+  }}>
+    <div className="song-player-heading">
+      <div><strong>{themeSong.title}</strong><span>{themeSong.artist}</span></div>
+      <button className="icon-button" type="button" aria-label="Выключить музыку и звуки" onClick={close}><Icon name="close" /></button>
+    </div>
+    <iframe ref={iframe} src={themeSong.embed} title={themeSong.title + ' · ' + themeSong.artist} allow="autoplay; fullscreen" allowFullScreen />
+    <LinkOut className="credit song-player-source" source={themeSong.source} />
+  </aside>
 }
 
 export function ChapterRail({ current }: { current: Chapter }) {

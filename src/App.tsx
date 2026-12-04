@@ -3,8 +3,8 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { Campaign } from './Campaign'
 import { Archive, Compare, Faces, City } from './Exhibits'
 import { Youth } from './Youth'
-import { ChapterRail, SoundContext, SoundControl, useCurrentChapter, useMuseumSound } from './MuseumSound'
-import { chapters, marchRecording, soundCredit } from './data/sound'
+import { ChapterRail, SongPlayer, SoundContext, SoundControl, useCurrentChapter, useMuseumSound } from './MuseumSound'
+import { chapters, themeSong } from './data/sound'
 import { Newsreel } from './Newsreel'
 import type { SoundScene } from './data/sound'
 import { Quiz } from './Participation'
@@ -19,7 +19,6 @@ const navigation = [
 
 function Hero({ audio }: { audio: ReturnType<typeof useMuseumSound> }) {
   const ref = useRef<HTMLElement>(null)
-  const start = useRef<HTMLAnchorElement>(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const photoY = useTransform(scrollYProgress, [0, 1], ['0%', '10%'])
@@ -39,15 +38,10 @@ function Hero({ audio }: { audio: ReturnType<typeof useMuseumSound> }) {
         <h1 id="hero-title">Москва<span className="hero-period">.</span>{' '}<span className="hero-title-line">Рубеж памяти</span></h1>
         <p className="hero-lede">Битва за Москву и жизнь военной столицы.<br />К 85-летию контрнаступления.</p>
         <div className="hero-actions">
-          {audio.settings.choice === null ? <>
-            <a className="button primary" href="#chronicle" onClick={audio.disable}>Начать путешествие <Icon name="down" /></a>
-            <button type="button" className="hero-sound" onClick={() => {
-              audio.enable()
-              requestAnimationFrame(() => start.current?.focus({ preventScroll: true }))
-            }}><Icon name="sound" /> Включить звук</button>
-          </> : <a className="button primary" href="#chronicle" ref={start} onClick={
-            audio.settings.choice === 'sound' && audio.status === 'off' ? audio.enable : undefined
-          }>Начать путешествие <Icon name="down" /></a>}
+          <a className="button primary" href="#chronicle">Начать путешествие <Icon name="down" /></a>
+          <button type="button" className="hero-sound" onClick={audio.enabled ? audio.disable : audio.enable}>
+            <Icon name={audio.enabled ? 'muted' : 'sound'} /> {audio.enabled ? 'Выключить звук' : 'Включить звук'}
+          </button>
         </div>
       </motion.div>
       <div className="hero-foot">
@@ -103,6 +97,7 @@ export function App() {
       </nav>
     </header>
     <ChapterRail current={chapter} />
+    {audio.enabled && audio.settings.music && <SongPlayer audio={audio} />}
     <main id="main">
       <Hero audio={audio} />
       <Campaign onChronicleScene={setChronicleScene} onTimelineScene={setTimelineScene} />
@@ -152,8 +147,8 @@ export function App() {
           <ul>{Object.values(media).map((photo: Media) => <li key={photo.url}><LinkOut source={{ title: photo.credit, url: photo.url }} /> · {photo.licenseUrl ? <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a> : photo.license} · {photo.adaptation}</li>)}</ul>
           <p>Архивные описания сопровождаются ссылками на каталоги. Подписи к материалам и историческим сюжетам составлены для выставки.</p>
           <LinkOut source={sources.film} />
-          <p>{soundCredit}</p>
-          <p><LinkOut source={marchRecording.source} /> · Громкость снижена. <LinkOut source={{ title: 'История гимна · Президентская библиотека', url: 'https://www.prlib.ru/history/618910' }} /></p>
+          <p>Музыка выставки — {themeSong.title} в исполнении Марка Бернеса. Музыка Никиты Богословского, слова Владимира Агатова. <LinkOut source={themeSong.source} /> · <LinkOut source={themeSong.catalogue} /></p>
+          <p>Шумовые эффекты созданы для выставки.</p>
           <p><LinkOut source={newsreelClips[0].source} /> · Фрагмент парада, без звука.</p>
           <p><LinkOut source={moscowDefenceFilm} /> · Три фрагмента без звука, обложки из кадров фильма. <LinkOut source={{ title: 'Карточка фильма · Музей ЦСДФ', url: 'https://csdfmuseum.ru/films/9' }} /></p>
         </details>
