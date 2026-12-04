@@ -1,4 +1,4 @@
-import { soundscapes } from './data/sound'
+import { soundscapes, themeSong } from './data/sound'
 import type { EffectTrack, SoundScene } from './data/sound'
 
 export type SoundSettings = { volume: number; music: boolean; effects: boolean }
@@ -37,6 +37,7 @@ export class AudioManager {
   private master?: GainNode
   private duck?: GainNode
   private effects?: GainNode
+  private music?: HTMLAudioElement
   private buffers = new Map<EffectTrack, AudioBuffer>()
   private active?: Voice
   private fading?: Voice
@@ -59,6 +60,15 @@ export class AudioManager {
     this.duck = this.context.createGain()
     this.effects = this.context.createGain()
     this.effects.connect(this.duck)
+    const music = new Audio()
+    music.preload = 'none'
+    music.loop = true
+    music.src = import.meta.env.BASE_URL + themeSong.file
+    const musicGain = this.context.createGain()
+    musicGain.gain.value = .8
+    this.context.createMediaElementSource(music).connect(musicGain)
+    musicGain.connect(this.duck)
+    this.music = music
     this.duck.connect(this.master)
     this.master.connect(this.context.destination)
     this.duck.gain.value = this.filmPlaying ? .15 : 1
@@ -73,7 +83,9 @@ export class AudioManager {
       if (!this.context) this.init()
       const context = this.context
       if (!context) return
-      await context.resume()
+      const resume = context.resume()
+      this.syncMusic()
+      await resume
       if (!this.enabled || context !== this.context) return
       if (document.hidden) {
         this.visibility()
@@ -83,6 +95,7 @@ export class AudioManager {
     } catch {
       if (!this.enabled) return
       this.enabled = false
+      this.syncMusic()
       this.report('unavailable')
     }
   }
@@ -90,13 +103,16 @@ export class AudioManager {
   disable() {
     this.enabled = false
     this.revision++
+    this.syncMusic()
     this.clearBanks()
     void this.context?.suspend().catch(() => undefined)
     this.report('off')
   }
 
   update(settings: SoundSettings) {
+    const musicChanged = this.settings.music !== settings.music
     this.settings = settings
+    if (musicChanged) this.syncMusic()
     if (!this.context || !this.master || !this.effects) return
     const now = this.context.currentTime
     this.master.gain.setTargetAtTime(settings.volume * .75, now, .045)
@@ -175,9 +191,20 @@ export class AudioManager {
     this.current = undefined
   }
 
+  private syncMusic() {
+    const music = this.music
+    if (!music) return
+    if (this.enabled && this.settings.music && !document.hidden) {
+      void music.play().catch(() => undefined)
+    } else {
+      music.pause()
+    }
+  }
+
   private visibility = () => {
     const context = this.context
     if (!this.enabled || !context) return
+    this.syncMusic()
     if (document.hidden) {
       this.revision++
       void context.suspend().catch(() => undefined)
@@ -201,6 +228,10 @@ export class AudioManager {
   dispose() {
     this.enabled = false
     this.revision++
+    this.syncMusic()
+    this.music?.removeAttribute('src')
+    this.music?.load()
+    this.music = undefined
     document.removeEventListener('visibilitychange', this.visibility)
     window.removeEventListener(filmEvent, this.film)
     this.clearBanks()

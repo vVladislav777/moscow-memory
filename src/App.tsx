@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { Campaign } from './Campaign'
 import { Archive, Compare, Faces, City } from './Exhibits'
 import { Youth } from './Youth'
-import { ChapterRail, SongPlayer, SoundContext, SoundControl, useCurrentChapter, useMuseumSound } from './MuseumSound'
+import { ChapterRail, SoundContext, SoundControl, useCurrentChapter, useMuseumSound } from './MuseumSound'
 import { chapters, themeSong } from './data/sound'
 import { Newsreel } from './Newsreel'
 import type { SoundScene } from './data/sound'
@@ -97,7 +97,6 @@ export function App() {
       </nav>
     </header>
     <ChapterRail current={chapter} />
-    {audio.enabled && audio.settings.music && <SongPlayer audio={audio} />}
     <main id="main">
       <Hero audio={audio} />
       <Campaign onChronicleScene={setChronicleScene} onTimelineScene={setTimelineScene} />
@@ -147,7 +146,7 @@ export function App() {
           <ul>{Object.values(media).map((photo: Media) => <li key={photo.url}><LinkOut source={{ title: photo.credit, url: photo.url }} /> · {photo.licenseUrl ? <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a> : photo.license} · {photo.adaptation}</li>)}</ul>
           <p>Архивные описания сопровождаются ссылками на каталоги. Подписи к материалам и историческим сюжетам составлены для выставки.</p>
           <LinkOut source={sources.film} />
-          <p>Музыка выставки — {themeSong.title} в исполнении Марка Бернеса. Музыка Никиты Богословского, слова Владимира Агатова. <LinkOut source={themeSong.source} /> · <LinkOut source={themeSong.catalogue} /></p>
+          <p>{themeSong.title} — песня из фильма {themeSong.film} ({themeSong.year}). Музыка Никиты Богословского, слова Владимира Агатова. <LinkOut source={themeSong.source} /> · <LinkOut source={themeSong.catalogue} /></p>
           <p>Шумовые эффекты созданы для выставки.</p>
           <p><LinkOut source={newsreelClips[0].source} /> · Фрагмент парада, без звука.</p>
           <p><LinkOut source={moscowDefenceFilm} /> · Три фрагмента без звука, обложки из кадров фильма. <LinkOut source={{ title: 'Карточка фильма · Музей ЦСДФ', url: 'https://csdfmuseum.ru/films/9' }} /></p>

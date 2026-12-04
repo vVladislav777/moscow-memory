@@ -15,17 +15,6 @@
 .sound-control input { accent-color: #b36755; }
 .sound-check { display: flex; align-items: center; gap: 9px; min-height: 38px; cursor: pointer; }
 .sound-panel small { display: block; border-top: 1px solid var(--dark-rule); margin-top: 8px; padding-top: 10px; font-size: var(--caption-type); color: var(--dark-muted); line-height: 1.5; }
-.song-player { position: fixed; z-index: 8; bottom: max(var(--space-2), env(safe-area-inset-bottom)); inset-inline-end: var(--gutter); width: min(358px, calc(100vw - var(--space-3))); background: #252621; border: 1px solid var(--dark-rule); }
-.song-player-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); padding-inline: var(--space-2) var(--space-1); }
-.song-player-heading > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-1); }
-.song-player-heading strong { font: 600 1.15rem/1.1 var(--heading); }
-.song-player-heading span { color: var(--dark-muted); font-size: var(--caption-type); }
-.song-player-heading button { min-width: 44px; min-height: 44px; border-color: transparent; }
-.song-player iframe { width: 100%; aspect-ratio: 16 / 9; display: block; border: 0; background: var(--ink); }
-.song-player-source { padding: var(--space-1) var(--space-2); }
-@media (max-width: 760px) {
-  .song-player { inset: calc(var(--header) + var(--space-1)) var(--space-1) auto auto; width: min(330px, calc(100vw - var(--space-2))); }
-}
 .modal-actions .sound-toggle span { display: none; }
 .modal-actions .sound-panel { inset-inline-end: -50px; }
 .hero-actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }

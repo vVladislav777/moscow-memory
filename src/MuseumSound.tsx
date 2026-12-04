@@ -3,7 +3,7 @@ import { AudioManager, readSoundSettings, saveSoundSettings } from './AudioManag
 import type { SoundSettings, SoundStatus } from './AudioManager'
 import { chapters, soundscapes, themeSong } from './data/sound'
 import type { Chapter, SoundScene } from './data/sound'
-import { Icon, LinkOut } from './ui'
+import { Icon } from './ui'
 
 export function useCurrentChapter() {
   const [chapter, setChapter] = useState<Chapter>(chapters[0])
@@ -115,51 +115,9 @@ export function SoundControl({ audio }: { audio: MuseumSound }) {
       </label>
       <label className="sound-check"><input type="checkbox" checked={audio.settings.music} onChange={(event) => audio.update({ music: event.target.checked })} />Музыка</label>
       <label className="sound-check"><input type="checkbox" checked={audio.settings.effects} onChange={(event) => audio.update({ effects: event.target.checked })} />Звуковые эффекты</label>
-      <small>{themeSong.title} · {themeSong.artist}</small>
+      <small>{themeSong.title} · из фильма {themeSong.film} ({themeSong.year})</small>
     </div>
   </div>
-}
-
-const playbackOrigin = new URL(themeSong.embed).origin
-
-export function SongPlayer({ audio }: { audio: MuseumSound }) {
-  const iframe = useRef<HTMLIFrameElement>(null)
-  const [ready, setReady] = useState(false)
-
-  useEffect(() => {
-    function receive(event: MessageEvent) {
-      if (event.origin !== playbackOrigin || event.source !== iframe.current?.contentWindow || typeof event.data !== 'string') return
-      try {
-        if (JSON.parse(event.data)?.type === 'player:ready') setReady(true)
-      } catch {
-        // Ignore messages that do not use the player's JSON protocol.
-      }
-    }
-    window.addEventListener('message', receive)
-    return () => window.removeEventListener('message', receive)
-  }, [])
-
-  useEffect(() => {
-    if (!ready) return
-    const volume = audio.settings.volume * .6 * (audio.ducked ? .15 : 1)
-    iframe.current?.contentWindow?.postMessage(JSON.stringify({ type: 'player:setVolume', data: { volume } }), playbackOrigin)
-  }, [ready, audio.settings.volume, audio.ducked])
-
-  function close() {
-    audio.disable()
-    document.querySelector<HTMLButtonElement>('.site-header .sound-toggle')?.focus({ preventScroll: true })
-  }
-
-  return <aside className="song-player dark" aria-label="Музыка выставки" onKeyDown={(event) => {
-    if (event.key === 'Escape') close()
-  }}>
-    <div className="song-player-heading">
-      <div><strong>{themeSong.title}</strong><span>{themeSong.artist}</span></div>
-      <button className="icon-button" type="button" aria-label="Выключить музыку и звуки" onClick={close}><Icon name="close" /></button>
-    </div>
-    <iframe ref={iframe} src={themeSong.embed} title={themeSong.title + ' · ' + themeSong.artist} allow="autoplay; fullscreen" allowFullScreen />
-    <LinkOut className="credit song-player-source" source={themeSong.source} />
-  </aside>
 }
 
 export function ChapterRail({ current }: { current: Chapter }) {

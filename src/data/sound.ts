@@ -15,9 +15,10 @@ export type EffectTrack = Exclude<(typeof soundscapes)[SoundScene]['effects'], n
 
 export const themeSong = {
   title: '«Тёмная ночь»',
-  artist: 'Марк Бернес',
-  embed: 'https://rutube.ru/play/embed/fe515da8da68dd2e1312cd99b4478b7e/?autoplay=true&autostartmute=false&q=360',
-  source: { title: 'Запись на RUTUBE · «Вести-Орёл»', url: 'https://rutube.ru/video/fe515da8da68dd2e1312cd99b4478b7e/' },
+  file: 'media/temnaya-noch.mp3',
+  film: '«Два бойца»',
+  year: 1943,
+  source: { title: 'Запись · Дети Онлайн', url: 'https://deti-online.com/pesni/voennyh-let/temnaya-noch/' },
   catalogue: { title: '«Тёмная ночь» · Президентская библиотека', url: 'https://www.prlib.ru/item/456596' },
 }
 
