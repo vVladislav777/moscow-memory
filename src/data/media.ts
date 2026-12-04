@@ -69,6 +69,12 @@ export const media = {
   'army-now': photo('20220613 Building of Russian Army Theatre 01.jpg', 'Театр Российской Армии на Суворовской площади, 2022', 'Sergey A. · Театр Российской Армии', 'CC BY 4.0', by),
   'manege-1941': photo('Masking of Moscow Manege.jpg', 'Замаскированное здание московского Манежа, 1941', 'Главархив Москвы · Маскировка Манежа', 'CC BY 4.0', by),
   'manege-now': photo('Moscow Manege - 2024.jpg', 'Московский Манеж, 2024', 'Юрий Д.К. · Московский Манеж', 'CC BY 4.0', by),
+  'metro-dinamo': photo('Dinamo metro station in Moscow.jpg', 'Зал метро «Динамо», 2008', 'Aborisov · Станция «Динамо»', 'Общественное достояние'),
+  'metro-kirovskaya': { ...photo('Vestibule of Kirovskaya on end 1930s.jpg', 'Вестибюль станции «Кировская», 1938', 'Главархив Москвы / Mos.ru · Вестибюль «Кировской»', 'CC BY 4.0', by), url: 'https://www.mos.ru/news/item/134151073/' },
+  'sokolniki-hospital': photo('Municipal Album 1.089b Coronation hospice.jpg', 'Коронационное убежище, будущая площадка госпиталя, 1913', 'Альбом зданий Московского городского управления, 1913 · РГБ', 'Общественное достояние'),
+  electrozavod: photo('Moscow Elektrozavodskaya Street 21 2025-02 608.jpg', 'Исторический корпус Электрозавода, 2025', 'Артём Светлов · Электрозаводская улица, 21', 'CC BY 4.0', by),
+  'artillery-school-memorial': photo('Monument to the pupils of Moscow special artillery schools who showed courage and heroism in the Great Patriotic War of 1941-1945..jpg', 'Памятник воспитанникам артиллерийских школ на Пречистенке, 2020', 'Maria Thunderrr · Памятник воспитанникам артиллерийских школ', 'CC BY-SA 4.0', bysa4),
+  belorussky: photo('Belorussky Rail Terminal 2023-06-11 4580.jpg', 'Белорусский вокзал, 2023', 'Mike1979 Russia · Белорусский вокзал', 'CC BY-SA 3.0', bysa),
   'map-november': photo('Клинско-Солнечногорская оборонительная операция. 15 ноября - 5 декабря 1941 г.jpg', 'Схема Клинско-Солнечногорской оборонительной операции', 'Минобороны России · Клинско-Солнечногорская операция', 'CC BY 4.0', by),
 } satisfies Record<string, Media>
 
